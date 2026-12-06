@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1 Flashcards - Cardiopulmonary (PRIVATE)</title>
+<style>
+  :root{
+    --bg:#161616; --panel:#202020; --card:#262626; --line:#3a3a3a;
+    --text:#f2f2f2; --muted:#9a9a9a; --accent:#5fc4b0; --warn:#e8956b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 40px}
+  h1{font-size:20px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  select,button{font:inherit;font-size:13.5px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+  select:hover,button:hover{border-color:#5a5a5a}
+  button.on{border-color:var(--accent);color:var(--accent)}
+  .progress{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:6px}
+  .progress div{height:100%;width:0;background:var(--accent);transition:width .3s}
+  .stats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:14px}
+  .scene{perspective:1400px}
+  .card{position:relative;width:100%;height:min(430px,64vh);min-height:320px;transform-style:preserve-3d;transition:none;cursor:pointer}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:26px 28px;display:flex;flex-direction:column;overflow:auto}
+  .front{align-items:center;justify-content:center;text-align:center}
+  .back{transform:rotateY(180deg)}
+  .chip{position:absolute;top:16px;left:18px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);border:1px solid #2f5b52;border-radius:999px;padding:3px 10px}
+  .term{font-size:38px;font-weight:600;line-height:1.15}
+  .term.med{font-size:27px;line-height:1.3;max-width:600px}
+  .term.small{font-size:22px;font-weight:500;line-height:1.4;max-width:560px}
+  .pron{margin-top:10px;color:var(--muted);font-size:16px;font-style:italic}
+  .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#6d6d6d;font-size:12px}
+  .b-term{margin-top:22px;font-size:15px;color:var(--accent);font-weight:600}
+  .b-term span{color:var(--muted);font-weight:400;font-style:italic;margin-left:8px}
+  .def{margin-top:10px;font-size:21px;line-height:1.5;white-space:pre-line}
+  .why{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+  .why .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7c7c7c;margin-bottom:4px}
+  .why .txt{font-size:14px;line-height:1.5;color:var(--muted)}
+  .ctrl{display:flex;gap:8px;margin-top:14px}
+  .ctrl button{flex:1;padding:11px 12px}
+  .ctrl .learn{border-color:#6b4330;color:var(--warn)}
+  .ctrl .got{border-color:#2f5b52;color:var(--accent)}
+  .nav{display:flex;gap:8px;margin-top:8px}
+  .nav button{flex:1}
+  .keys{margin-top:16px;color:#6d6d6d;font-size:12px;text-align:center}
+  .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+  .pic{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:8px 10px 6px;margin-top:14px}
+  .pic svg{width:100%;height:auto;max-height:310px;display:block}
+  .pic svg.big{max-height:520px}
+  .pic .cap{font-size:11.5px;color:#777;text-align:center;margin-top:2px}
+  .pic text{fill:#d9d9d9;font:11.5px "Segoe UI",system-ui,sans-serif}
+  .pic text.h{fill:#f4f4f4;font-weight:600}
+  .pic text.m{fill:#9a9a9a}
+  .pic text.tt{fill:#5fc4b0}
+  .pic text.tc{fill:#e8956b}
+  .pic text.tb{fill:#6aa7e8}
+  .pic .o{fill:none;stroke:#8d8d8d;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .pic .lead{stroke:#6d6d6d;stroke-width:1;fill:none}
+  .pic .tube{fill:none;stroke:#5fc4b0;stroke-linecap:round}
+  .pic .gray{fill:rgba(140,140,140,.22);stroke:#8d8d8d;stroke-width:1.5}
+  .pic .teal{fill:rgba(95,196,176,.28);stroke:#5fc4b0;stroke-width:1.5}
+  .pic .coral{fill:rgba(232,149,107,.3);stroke:#e8956b;stroke-width:1.5}
+  .pic .blue{fill:rgba(106,167,232,.28);stroke:#6aa7e8;stroke-width:1.5}
+  .pic .purple{fill:rgba(169,155,240,.3);stroke:#a99bf0;stroke-width:1.5}
+  .pic .red{fill:rgba(224,106,106,.3);stroke:#e06a6a;stroke-width:1.5}
+  .pic .hole{fill:#1c1c1c;stroke:#8d8d8d;stroke-width:1.2}
+  .pic.v2 svg{max-height:none;max-width:680px;margin:0 auto}
+  .pic .tbbar{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+  .pic .tbbar button{background:#262626;color:#cfcfcf;border:1px solid #444;border-radius:999px;padding:3px 10px;font:600 11.5px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+  .pic .tbbar button.on{background:#2f5d52;border-color:#5fc4b0;color:#fff}
+  .pic img.tbimg{width:100%;height:auto;max-height:320px;object-fit:contain;display:block;background:#fff;border-radius:6px}
+  .zoomov{position:fixed;inset:0;background:rgba(8,8,8,.97);z-index:9999;overflow:auto;padding:54px 14px 30px;cursor:zoom-out}
+  .zoomov img{display:block;margin:0 auto;max-width:none;width:min(1100px,100%);background:#fff;border-radius:6px}
+  .zoomov .zx{position:fixed;top:12px;right:16px;background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 14px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+  .pic.v2 text{font-size:15px}
+  .pic.v2 text.m{font-size:13.5px}
+  .pic.v2 text.h{font-size:15.5px}
+  .pic.v2 .o{stroke-width:2}
+  .pic.v2 .gray,.pic.v2 .teal,.pic.v2 .coral,.pic.v2 .blue,.pic.v2 .purple,.pic.v2 .red{stroke-width:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#9a9a9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5fc4b0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#e8956b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#6aa7e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs></svg>
+<div class="wrap">
+  <h1>Module 1 Flashcards: Airway words</h1>
+  <div class="sub">Click the card (or press Space) to flip. The definition is on top; why it's called that is at the bottom.</div>
+
+  <div class="bar">
+    <select id="cat"></select>
+    <button id="mode">Showing: all cards</button>
+    <button id="dir">Front: term</button>
+    <button id="shuf">Shuffle</button>
+    <button id="reset">Reset progress</button>
+  </div>
+
+  <div class="progress"><div id="pbar"></div></div>
+  <div class="stats"><span id="pos"></span><span id="known"></span></div>
+
+  <div class="scene"><div class="card" id="card"></div></div>
+
+  <div class="ctrl">
+    <button class="learn" id="btnLearn">Still learning (1)</button>
+    <button class="got" id="btnGot">Got it (2)</button>
+  </div>
+  <div class="nav">
+    <button id="prev">&larr; Previous</button>
+    <button id="next">Next &rarr;</button>
+  </div>
+  <div class="keys">Space = flip &nbsp;|&nbsp; Left / Right = previous / next &nbsp;|&nbsp; 1 = still learning &nbsp;|&nbsp; 2 = got it</div>
+</div>
+
+<script>
+// [category, term/question, pronunciation, definition/answer, why it's called that (or memory hook), optional bottom label]
+const CARDS = [
+// ---------- BODY BASICS ----------
+["Body basics","Anatomy","uh-NAT-uh-mee","The study of body structure: what the parts are and where they sit.","Greek ana 'up' + tome 'cutting.' Early anatomists learned the body by cutting it open."],
+["Body basics","Physiology","fiz-ee-OL-uh-jee","The study of how the body's parts work and what they do.","Greek physis 'nature' + logia 'study of.' The study of how the body's nature works."],
+["Body basics","Cell","","The smallest living building block of the body.","Latin cella 'small room.' Early scientists looking through microscopes saw tiny box-like rooms."],
+["Body basics","Tissue","","A group of similar cells working together as one material (for example, the lining of the airway).","From Latin texere 'to weave.' Cells are packed together like woven fabric."],
+["Body basics","Organ","","A body part made of several tissues that does a specific job (lungs, trachea, larynx).","Greek organon 'tool.' An organ is the body's tool for one job."],
+["Body basics","Cavity","","A hollow space inside the body (nasal cavity, oral cavity, chest cavity).","Latin cavus 'hollow.'"],
+["Body basics","Superior / Inferior","","Superior = closer to the head (above).\nInferior = closer to the feet (below).","Latin 'higher' and 'lower.' It's about position, not quality: inferior does not mean worse."],
+["Body basics","Anterior / Posterior","","Anterior = front side of the body.\nPosterior = back side of the body.","Latin ante 'before' (in front) and post 'after' (behind)."],
+["Body basics","Medial / Lateral","","Medial = toward the middle line of the body.\nLateral = toward the side, away from the middle.","Latin medius 'middle' and latus 'side.'"],
+["Body basics","Proximal / Distal","","Proximal = closer to the starting point (or the trunk).\nDistal = farther from the starting point.","Latin proximus 'nearest' and distare 'to stand apart.'"],
+["Body basics","Extrinsic / Intrinsic","","Extrinsic = on the outside / superficial part of a structure.\nIntrinsic = deep inside a structure.\n(Used for muscles, like the muscles of the larynx.)","Latin extrinsecus 'from outside' and intrinsecus 'on the inside.'"],
+["Body basics","Sign vs. symptom","","Sign = something others can see or measure (heart rate, blood pressure).\nSymptom = something the patient feels and reports (pain, dizziness).","Sign: Latin signum 'mark,' a visible mark. Symptom: Greek symptoma 'a happening,' something that happens to you."],
+["Body basics","Acute / Chronic","uh-KYOOT / KRON-ik","Acute = starts quickly and is short-term.\nChronic = long-lasting.","Acute: Latin acutus 'sharp' (sudden and sharp). Chronic: Greek chronos 'time' (goes on over time)."],
+["Body basics","Congenital","kon-JEN-ih-tul","Present from birth.","Latin con 'with' + genitus 'born': born with it."],
+["Body basics","Diagnosis","dye-ug-NOH-sis","Figuring out which disease or condition a person has.","Greek dia 'through' + gnosis 'knowledge': knowing through examination."],
+["Body basics","Inflammation","","The body's reaction to injury or infection: redness, swelling, heat, and pain.","Latin inflammare 'to set on fire.' Inflamed tissue looks and feels hot and red."],
+["Body basics","Edema","ih-DEE-muh","Swelling caused by extra fluid in tissue (airway edema = swollen airway).","Greek oidema 'swelling.'"],
+["Body basics","Obstruction","","Something blocking a passage, such as the airway.","Latin obstruere 'to build against': something built in the way."],
+["Body basics","Aspiration","","Breathing food, liquid, or stomach contents into the airway or lungs by accident.","Latin aspirare 'to breathe toward.' Something got breathed in that shouldn't have."],
+["Body basics","Pathogen","PATH-uh-jen","A germ that causes disease (bacteria, virus, fungus).","Greek pathos 'suffering' + genes 'producer': producer of suffering."],
+["Body basics","Humidify","hyoo-MID-ih-fye","To add moisture (water vapor) to air.","Latin humidus 'moist' + -fy 'to make': make moist."],
+
+// ---------- BREATHING BASICS ----------
+["Breathing basics","Breathing","","Moving air into the body (inhale) and out of the body (exhale).","Everyday English from 'breath.' The word describes the movement of air only, not what happens in the cells."],
+["Breathing basics","Respiration","res-pih-RAY-shun","Gas exchange at the cell level: cells get oxygen and get rid of carbon dioxide.\n(In this course it does NOT just mean breathing.)","Latin re 'again/back' + spirare 'to breathe.' The word grew from breathing but the course uses it for the cell-level part."],
+["Breathing basics","Ventilation","","The mechanical movement of air into and out of the body, such as with a ventilator machine.","Latin ventilare 'to fan, to expose to the wind,' from ventus 'wind.' Fanning air through the lungs."],
+["Breathing basics","Inhalation (inspiration)","","Air moving into the body.","in- 'in' + Latin spirare 'to breathe.' To inspire is to breathe in."],
+["Breathing basics","Exhalation (expiration)","","Air moving out of the body.","ex- 'out' + Latin spirare 'to breathe.' To expire is to breathe out."],
+["Breathing basics","Gas exchange","","Oxygen moving into the blood and carbon dioxide moving out. In the lungs this happens at the alveoli.","'Gas' was coined by chemist Jan van Helmont from Greek khaos, to describe air-like vapors. 'Exchange' because O2 and CO2 swap places."],
+["Breathing basics","Oxygen (O2)","","The gas your cells need to make energy.","Greek oxys 'sharp, acid' + -gen 'producer.' Early chemists wrongly thought it was what made acids."],
+["Breathing basics","Carbon dioxide (CO2)","","The waste gas your cells make. You breathe it out.","Carbon from Latin carbo 'coal' + di 'two' + oxide: carbon with two oxygens."],
+["Breathing basics","Airway","","Any passage that air travels through to reach the lungs.","Plain English: the way for air."],
+["Breathing basics","Upper airway","","Nose, nasal cavity, oral cavity, and pharynx. Everything above the larynx.","Named by position: 'upper' = above the larynx."],
+["Breathing basics","Lower airway","","Trachea, bronchi, bronchioles, and alveoli. Everything below the larynx.","Named by position: 'lower' = below the larynx."],
+["Breathing basics","Conducting zone","","The airways that only carry air; no gas exchange happens here. Runs from the nose through the terminal bronchioles.","Latin conducere 'to lead together.' These airways lead air along, like pipes."],
+["Breathing basics","Respiratory zone","","The part where gas exchange happens: respiratory bronchioles, alveolar ducts, and alveoli.","Named for its job: respiration (gas exchange) happens here."],
+["Breathing basics","Thorax","THOR-aks","The chest: the part of the body between the neck and the belly that holds the lungs and heart.","Greek thorax 'breastplate, chest.'"],
+["Breathing basics","Diaphragm","DYE-uh-fram","The main breathing muscle, a dome under the lungs. It pulls down to draw air in. Controlled by the phrenic nerve.","Greek dia 'across' + phragma 'fence, partition.' A wall of muscle across the body separating chest from belly."],
+["Breathing basics","Lung","","The organ where gas exchange happens. Right lung has 3 lobes, left lung has 2.","Old English word related to 'light.' Lungs are light and even float because they're full of air."],
+["Breathing basics","Lobe","","A rounded section of an organ. Right lung = 3 lobes, left lung = 2 lobes (the left makes room for the heart).","Greek lobos 'lobe, pod.'"],
+
+// ---------- AIR PATH ----------
+["Air path","Nasal cavity","NAY-zul","The hollow space behind the nostrils. Filters, warms, and humidifies air.","Nasal = Latin nasus 'nose.' Cavity = hollow space."],
+["Air path","Oral cavity","OR-ul","The hollow space inside the mouth.","Oral = Latin os, oris 'mouth.'"],
+["Air path","Pharynx","FAIR-inks","Your throat: the shared tube behind the nose and mouth where the air and food paths cross. Runs from the base of the skull down to the cricoid cartilage.","Greek pharynx 'throat.' It literally is just the Greek word for throat."],
+["Air path","Nasopharynx","nay-zo-FAIR-inks","The top part of the throat, behind the nose. Has the adenoids and the Eustachian tube openings.","naso- 'nose' + pharynx 'throat': the throat part behind the nose."],
+["Air path","Oropharynx","or-oh-FAIR-inks","The middle part of the throat, from the soft palate to the top of the epiglottis. The part you can see when you open your mouth wide.","oro- 'mouth' + pharynx: the throat part behind the mouth."],
+["Air path","Laryngopharynx","lah-ring-go-FAIR-inks","The bottom part of the throat, from the top of the epiglottis to the bottom of the cricoid, then it leads to the esophagus. Protects against aspiration.","laryngo- 'larynx' + pharynx: the throat part next to the larynx."],
+["Air path","Larynx","LAIR-inks","The voice box. The dividing line between upper and lower airway. Protects the airway during swallowing.","Greek larynx 'upper windpipe, throat.'"],
+["Air path","Trachea","TRAY-kee-uh","The windpipe: 16-20 C-shaped cartilage rings that are open at the back. Carries air from the larynx down to the carina.","Greek trachys 'rough.' It was called the 'rough artery' because the cartilage rings make it bumpy."],
+["Air path","Carina","kuh-RYE-nuh","The ridge where the trachea splits into the left and right main stem bronchi (about vertebra T5).","Latin carina 'keel of a ship.' The ridge looks like a boat's keel."],
+["Air path","Bronchus (plural: bronchi)","BRONG-kus / BRONG-kye","A large tube that branches from the trachea into the lungs.","Greek bronchos 'windpipe.'"],
+["Air path","Main stem bronchi","","The first split below the carina. Right = wider, shorter, steeper. Left = narrower, longer. Things (like a too-deep tube) tend to slip into the right one.","'Main stem' = the thick main trunk that the other branches grow from."],
+["Air path","Lobar / segmental / subsegmental bronchi","","The next branching levels after the main stem bronchi. Still have cartilage in their walls.","Named by what they supply: a lobe, then a segment, then a smaller sub-segment."],
+["Air path","Tracheobronchial tree","","The whole branching system of airways from the trachea down to the terminal bronchioles.","It looks like an upside-down tree: the trachea is the trunk and the bronchi are branches."],
+["Air path","Bronchiole","BRONG-kee-ole","A tiny airway (under 1 mm) with no cartilage, wrapped in smooth muscle. Muscle tone controls how open it is.","bronchus + -ole 'small': a little bronchus."],
+["Air path","Terminal bronchiole","","The last bronchioles of the conducting zone. Cuboidal lining, club cells, no gas exchange yet.","Latin terminus 'end.' The end of the conducting zone."],
+["Air path","Alveolar duct","al-VEE-oh-lar","A tiny passage leading into the alveoli (respiratory zone).","Duct = Latin ducere 'to lead.' It leads to the alveoli."],
+["Air path","Alveolar sac","","A grape-like cluster of alveoli at the end of an alveolar duct.","Latin saccus 'bag.' It's a little bag of air sacs."],
+["Air path","Alveolus (plural: alveoli)","al-VEE-oh-lus / al-VEE-oh-lye","A tiny air sac where oxygen and CO2 are exchanged with the blood. About 480 million in an adult.","Latin alveolus 'little hollow.'"],
+["Air path","Acinus","ASS-ih-nus","The working unit that starts the respiratory zone: a cluster of respiratory bronchioles, ducts, and alveoli.","Latin acinus 'berry, grape.' The cluster looks like a bunch of grapes."],
+["Air path","Esophagus","ih-SOFF-uh-gus","The food tube behind the trachea that leads to the stomach.","Greek, usually explained as 'carrier of what is eaten.'"],
+
+// ---------- NOSE & MOUTH ----------
+["Nose & mouth","Nares","NAIR-eez","The two nostril openings, split by the septum. (Singular: naris.)","Latin nares 'nostrils.'"],
+["Nose & mouth","Nasal vestibule","VES-tih-byool","The entrance area just inside the nostrils.","Latin vestibulum 'entrance hall.' It's the front hallway of the nose."],
+["Nose & mouth","Nasal septum","SEP-tum","The bone-and-cartilage wall that splits the nose into left and right sides.","Latin saeptum 'fence, partition.'"],
+["Nose & mouth","Nasal conchae (turbinates)","KONG-kee","Thin curled bones inside the nasal cavity that add surface area to warm and humidify air. Three levels: inferior, middle, superior.","Concha = Latin 'shell' (shell-shaped). Turbinate = Latin turbo 'spinning top' (coiled, top-like shape)."],
+["Nose & mouth","Vibrissae","vye-BRISS-ee","The coarse nose hairs that trap large particles. NOT the same as cilia.","Latin vibrare 'to quiver, shake.' Whisker-like hairs that quiver."],
+["Nose & mouth","Cilia","SIL-ee-uh","Tiny hairlike projections on airway cells that sweep mucus up and out.","Latin cilium 'eyelash.' They look like microscopic eyelashes."],
+["Nose & mouth","Sinus","SYE-nus","An air-filled hollow inside a bone.","Latin sinus 'curve, hollow, bay.'"],
+["Nose & mouth","Paranasal sinuses","par-uh-NAY-zul","Four pairs of sinuses around the nose: frontal, sphenoid, ethmoid, maxillary. They lighten the skull, add voice resonance, and make mucus.","Greek para 'beside' + nasal: sinuses beside the nose. Sphenoid = 'wedge-shaped.' Ethmoid = 'sieve-like.' Maxillary = Latin maxilla 'jaw.'"],
+["Nose & mouth","Palate (soft / hard)","PAL-it","The roof of the mouth. Hard palate = bony front part. Soft palate = muscle at the back that lifts during swallowing.","Latin palatum 'roof of the mouth.'"],
+["Nose & mouth","Uvula","YOO-vyoo-luh","The cone-shaped piece of tissue hanging from the back of the soft palate.","Latin uvula 'little grape.'"],
+["Nose & mouth","Adenoids","AD-uh-noidz","Lymph tissue in the nasopharynx that helps fight germs. Part of Waldeyer's ring.","Greek aden 'gland' + eidos 'resembling': gland-like tissue."],
+["Nose & mouth","Waldeyer's ring","VAL-dye-erz","A ring of lymph tissue guarding the throat: adenoids, tubal tonsils, palatine tonsils, lingual tonsils.","Named after Wilhelm von Waldeyer, the German anatomist who described it. 'Ring' because the tissue circles the throat."],
+["Nose & mouth","Eustachian tube","yoo-STAY-shun","A small tube joining the nasopharynx to the middle ear. Lets ear pressure equalize.","Named after Bartolomeo Eustachi, the Italian anatomist who described it."],
+["Nose & mouth","Gag (pharyngeal) reflex","","Automatic throat squeeze when something touches the back of the mouth. Protects against choking.","Gag: probably imitates the choking sound. Reflex: Latin reflectere 'to bend back,' an automatic reaction."],
+["Nose & mouth","Deglutition","dee-gloo-TISH-un","The medical word for swallowing.","Latin deglutire 'to swallow down.'"],
+
+// ---------- THROAT & VOICE BOX ----------
+["Throat & voice box","Cartilage","KAR-tih-lij","Firm but flexible tissue (gristle). Holds airways open. Found in the nose, larynx, trachea, and bronchi.","Latin cartilago 'gristle.'"],
+["Throat & voice box","Epiglottis","ep-ih-GLOT-iss","A cartilage flap behind the tongue root that covers the larynx opening when you swallow, so food doesn't go down the airway.","Greek epi 'upon' + glottis: the flap sitting on top of the glottis."],
+["Throat & voice box","Glottis","GLOT-iss","The opening between the vocal cords.","From Greek glotta 'tongue.' The slit works like a reed that vibrates to make sound."],
+["Throat & voice box","Vocal cords (vocal folds)","","Two bands of tissue in the larynx that vibrate to make your voice. They open and close the glottis.","Named by job: they make the voice. 'Cords' because they look like stretched strings; 'folds' because they are folds of tissue."],
+["Throat & voice box","Vallecula epiglottica","vuh-LEK-yoo-luh","A small dip behind the root of the tongue, just in front of the epiglottis. A landmark when placing a breathing tube.","Latin vallecula 'little valley.'"],
+["Throat & voice box","Thyroid cartilage","THY-roid","The biggest larynx cartilage (the 'Adam's apple').","Greek thyreos 'shield' + eidos 'shape': shield-shaped."],
+["Throat & voice box","Cricoid cartilage","KRY-koid","The ONLY larynx cartilage that forms a complete ring around the airway. Marks the bottom of the laryngopharynx.","Greek krikos 'ring' + eidos 'shape': ring-shaped."],
+["Throat & voice box","Arytenoid cartilages","ar-ih-TEE-noid","Paired pyramid-shaped cartilages that move the vocal cords.","Greek arytaina 'ladle' + eidos 'shape': ladle-shaped."],
+["Throat & voice box","Corniculate cartilages","kor-NIK-yoo-lit","Paired small cone-shaped cartilages sitting on top of the arytenoids (also called Santorini's).","Latin corniculum 'little horn.'"],
+["Throat & voice box","Cuneiform cartilages","kyoo-NEE-ih-form","Paired small rod-shaped cartilages at the edge of the aryepiglottic folds.","Latin cuneus 'wedge' + forma 'shape': wedge-shaped."],
+
+// ---------- TISSUES & CELLS ----------
+["Tissues & cells","Epithelium","ep-ih-THEE-lee-um","The layer of cells that lines or covers a surface or cavity, like the inside of your airway.","Greek epi 'upon' + thele 'nipple / tissue': the tissue that sits on top."],
+["Tissues & cells","Squamous","SKWAY-mus","Flat, scale-like cells.","Latin squama 'scale' (like fish scales)."],
+["Tissues & cells","Cuboidal","kyoo-BOY-dul","Cube-shaped cells (equal height and width). Line the terminal bronchioles.","Cubic + -oid 'shaped like': shaped like a cube."],
+["Tissues & cells","Columnar","","Cells taller than they are wide, like columns.","Named by shape: column."],
+["Tissues & cells","Simple vs. stratified","","Simple = one layer of cells.\nStratified = many stacked layers.","Latin stratum 'layer.' Stratified = layered. Simple = just one."],
+["Tissues & cells","Pseudostratified columnar epithelium","SOO-doh-STRAT-ih-fyed","One layer of columnar cells that LOOKS layered because the nuclei sit at different heights. The main airway lining, usually ciliated with goblet cells (trachea, bronchi, back of nose).","Greek pseudes 'false' + stratified: falsely layered. It fakes looking layered."],
+["Tissues & cells","Simple squamous epithelium","","A single layer of flat cells. Lines the alveoli so gases cross easily.","simple (one layer) + squamous (flat). Thin on purpose, for gas exchange."],
+["Tissues & cells","Stratified squamous epithelium","","Many layers of flat cells. Tough lining for high-wear areas: first third of the nose, laryngopharynx, mouth.","stratified (layered) + squamous (flat). Layers = durable."],
+["Tissues & cells","Keratinized / nonkeratinized","","Keratinized = dry and tough surface (skin). Nonkeratinized = wet, moist surface (inside the mouth).","Keratin = Greek keras 'horn.' The same protein as in hair, nails, and horns."],
+["Tissues & cells","Ciliated epithelium","","A lining whose cells have cilia that beat to move mucus along.","ciliated = has cilia (eyelash-like hairs)."],
+["Tissues & cells","Mucus","MYOO-kus","The slippery, sticky fluid that coats the airway lining and traps dust and germs. (Mucous = the adjective.)","Latin mucus 'slime, snot.'"],
+["Tissues & cells","Goblet cells","","Cells in the airway lining that make mucus.","Shaped like a goblet (a wine glass): wide at the top, narrow at the base."],
+["Tissues & cells","Sol / gel layers","","Sol = thin watery layer where the cilia sit.\nGel = thicker sticky mucus layer on top that traps debris.","Sol comes from 'solution' (runny). Gel comes from 'gelatin' (set, jelly-like)."],
+["Tissues & cells","Mucociliary escalator","MYOO-ko-SIL-ee-air-ee","The cleaning system of the airway: cilia move mucus and trapped debris up and out of the lungs toward the throat.","mucus + cilia + escalator. Cilia carry the mucus upward like a moving staircase."],
+["Tissues & cells","Lamina propria","LAM-ih-nuh PRO-pree-uh","Loose connective tissue under the airway lining. Holds blood vessels, nerves, and glands.","Latin 'one's own layer.' The lining's own support layer."],
+["Tissues & cells","Smooth muscle","","Muscle you don't control on purpose. Wraps the bronchioles and the back of the trachea.","Smooth: no stripes under the microscope. Muscle: Latin musculus 'little mouse,' because a flexing muscle ripples like a mouse under the skin."],
+["Tissues & cells","Trachealis muscle","tray-kee-AL-iss","The smooth muscle that closes the open back of the C-shaped tracheal rings. Helps force air out during a cough.","trachea + -alis 'relating to': the muscle of the trachea."],
+["Tissues & cells","Club (Clara) cells","","Nonciliated secretory cells in the terminal bronchioles.","Club = their club-shaped tips. Clara = named for Max Clara, the anatomist who described them."],
+["Tissues & cells","Type I alveolar cells","","Very flat cells covering about 95% of the alveolus. The main site of gas exchange.","Named by order of description: type I, the main kind."],
+["Tissues & cells","Type II alveolar cells","","Make surfactant and replace damaged type I cells.","Type II, the second kind. Smaller in area but busy workers."],
+["Tissues & cells","Alveolar macrophage","MAK-roh-fayj","Scavenger cell in the alveoli that eats bacteria and particles.","Greek makros 'large' + phagein 'to eat': big eater."],
+["Tissues & cells","Fibroblast","FY-bro-blast","Cell that repairs lung tissue (too much repair = fibrosis, scarring).","Latin fibra 'fiber' + Greek blastos 'sprout, builder': a builder of fibers."],
+["Tissues & cells","Surfactant","sur-FAK-tant","A mix of phospholipids and proteins that keeps alveoli from collapsing.","Short for 'surface-active agent.' It acts on the surface of the fluid lining the alveoli."],
+["Tissues & cells","DPPC (lecithin)","","Dipalmitoylphosphatidylcholine: the main phospholipid in surfactant.","DPPC is just the chemical name shortened. Lecithin: Greek lekithos 'egg yolk,' where it was first found."],
+["Tissues & cells","Phosphatidylglycerol (PG)","","A surfactant lipid. Its level in amniotic fluid shows whether a fetus's lungs are mature.","Chemical name: a phospholipid (phosphatidyl-) attached to glycerol."],
+["Tissues & cells","Pulmonary interstitium","in-ter-STISH-ul","The support tissue around the alveoli and capillaries.","Latin inter 'between' + stare 'to stand': the tissue standing in between."],
+["Tissues & cells","Pores of Kohn","","Small openings between neighboring alveoli that let air flow between them.","Named after Hans Kohn, the German pathologist who described them."],
+["Tissues & cells","Sputum","SPYOO-tum","Mucus coughed up from the lungs. Tested by culture or cytology.","Latin sputum 'spit.'"],
+["Tissues & cells","Isothermic saturation boundary","eye-so-THUR-mik","The point 2-3 generations below the carina where inhaled air reaches body temperature and 100% humidity.","iso 'equal' + therm 'heat': equal heat (body temperature). Saturation = fully full of moisture. Boundary = where it happens."],
+
+// ---------- AIRWAY DEVICES ----------
+["Airway devices","Intubation","in-too-BAY-shun","Placing a tube into the airway (usually the trachea) to keep it open or to attach a ventilator.","Latin in 'into' + tubus 'tube': putting a tube in."],
+["Airway devices","Endotracheal tube (ETT)","en-doh-TRAY-kee-ul","A tube placed through the nose or mouth, past the vocal cords, into the trachea. Tip sits 4-6 cm above the carina. Size = inside diameter in mm.","endo- 'inside' + tracheal: inside the trachea."],
+["Airway devices","Stylet","STY-let","A thin rod put inside the ETT to stiffen and guide it.","From Latin stilus / Italian stiletto, a small pointed dagger or pen. A thin pointed rod."],
+["Airway devices","Laryngoscope","lah-RING-go-skope","A light + handle + blade used to see the larynx. Macintosh blade = curved. Miller blade = straight.","larynx + -scope 'tool for looking.' Macintosh and Miller are named after the doctors who designed those blades."],
+["Airway devices","Nasopharyngeal airway (nasal trumpet)","","A soft flared tube placed through the nose into the throat to keep the airway open.","Named for where it goes: nose to pharynx. 'Trumpet' because of the flared end."],
+["Airway devices","Oropharyngeal airway","","A curved plastic airway placed in the mouth to keep the tongue from blocking the throat. Unconscious patients only.","Named for where it goes: mouth to pharynx."],
+["Airway devices","Supraglottic airways (LMA)","soo-pruh-GLOT-ik","Devices that sit above the vocal cords (like the laryngeal mask airway, LMA) so you can bag-ventilate.","Latin supra 'above' + glottis: above the glottis. LMA = Laryngeal Mask Airway: a mask over the larynx."],
+["Airway devices","Tracheostomy tube / stoma","tray-kee-OSS-toe-mee","A tube placed through a surgical opening (stoma) in the neck into the trachea.","trachea + stoma 'mouth': making a new mouth (opening) in the trachea."],
+["Airway devices","Murphy eye","","A side hole near the ETT tip that works as a backup vent if the end gets blocked.","Named after Dr. Murphy who added this hole to the design."],
+["Airway devices","Cuff and pilot balloon","","Cuff = balloon near the ETT tip that seals the airway. Pilot balloon = small balloon outside the patient used to inflate it and show it's inflated.","Cuff: wraps around the tube like a shirt cuff. Pilot: it guides you, like a pilot light, showing the cuff's status."],
+["Airway devices","Subglottic suction port","","A small hole above the cuff for suctioning secretions that pool on top of it.","sub 'below' + glottis; the port sits below the glottis, above the cuff."],
+["Airway devices","Bronchoscopy","bron-KOSS-ko-pee","Looking into the airways with a thin camera scope. Can also take samples and wash (lavage) the airway.","broncho- 'bronchus' + -scopy 'viewing': viewing the bronchi."],
+["Airway devices","Lavage","lah-VAHZH","Washing out an airway or cavity with fluid and collecting it for testing.","French lavage 'washing.'"],
+
+// ---------- CONDITIONS ----------
+["Conditions","Rhinitis","rye-NYE-tis","Inflamed lining of the nose (allergic, nonallergic, or infectious).","Greek rhis 'nose' + -itis 'inflammation.'"],
+["Conditions","Sinusitis","sye-nuh-SYE-tis","Inflamed sinuses (bacterial, fungal, or viral).","sinus + -itis: inflammation of the sinuses."],
+["Conditions","Epistaxis","ep-ih-STAK-sis","A nosebleed.\nAnterior = front of the septum, common, can be pinched.\nPosterior = back of the nose, older adults, more serious.","Greek epi 'upon' + stazein 'to drip': dripping from the nose."],
+["Conditions","Anosmia / hyposmia / hyperosmia","an-OZ-mee-uh","Anosmia = no sense of smell.\nHyposmia = reduced.\nHyperosmia = increased.","Greek osme 'smell.' an- 'without,' hypo- 'under,' hyper- 'over.'"],
+["Conditions","Nasal congestion","","Too much mucus in the nose, so it feels stuffed up.","Latin congerere 'to heap up.' Mucus heaped up in the nose."],
+["Conditions","Nasal polyps","POL-ips","Noncancerous, bead-like growths in the nose or sinuses.","Greek polypous 'many-footed,' because they looked like they had many little feet."],
+["Conditions","Nasal flaring","","Nostrils widen with each breath. A sign of respiratory distress, especially in newborns.","Flare = spread outward, like a flared trumpet."],
+["Conditions","Alar collapse","AY-lar","The nostrils visibly pull closed when breathing in.","Latin ala 'wing.' The alae are the 'wings' (side flaps) of the nostrils."],
+["Conditions","Nasal valve collapse","","The narrowest part of the nasal airway collapses. Linked to snoring and sleep apnea.","The 'valve' is the narrow spot that controls airflow, like a valve in a pipe."],
+["Conditions","Oral candidiasis (thrush)","kan-dih-DYE-uh-sis","A yeast (Candida albicans) infection in the mouth.","Candida: Latin candidus 'white,' for the white patches. Thrush is an old name for the same white mouth infection."],
+["Conditions","Ankyloglossia (tongue-tie)","ang-kih-lo-GLOSS-ee-uh","A short or thick frenulum under the tongue limits tongue movement.","Greek ankylos 'bent, stiff' + glossa 'tongue': a stiffened tongue."],
+["Conditions","Dysphagia","dis-FAY-jee-uh","Trouble swallowing.","dys- 'difficult, bad' + Greek phagein 'to eat, swallow.'"],
+["Conditions","Deglutition apnea","","Breathing briefly pauses while you swallow.","Deglutition = swallowing. Apnea = a- 'without' + pnea 'breathing': without breathing."],
+["Conditions","Laryngitis","lair-in-JYE-tis","Inflamed larynx. Chronic if it lasts longer than 3 weeks.","larynx + -itis: inflammation of the larynx."],
+["Conditions","Laryngeal edema","","Swelling (fluid) in the larynx. Common after an ETT is removed.","larynx + edema (swelling)."],
+["Conditions","Laryngospasm","","A sudden spasm of the vocal cords that closes the airway. (NOT the same as bronchospasm.)","larynx + spasm: a spasm of the larynx."],
+["Conditions","Bronchospasm","","Tightening of the muscle in the bronchiole walls, narrowing the airway. (NOT the same as laryngospasm.)","bronchus + spasm: a spasm of the bronchi."],
+["Conditions","Croup","kroop","A viral infection (often parainfluenza) of the vocal cords, trachea, and bronchi causing a barking cough and inspiratory stridor.","The word imitates the croaking, barking sound children make."],
+["Conditions","Stridor","STRY-dor","A harsh, high-pitched sound when breathing in, caused by a narrowed upper airway.","Latin stridor 'harsh grating noise.'"],
+["Conditions","Epiglottitis","ep-ih-glot-EYE-tis","A swollen, inflamed epiglottis that can block the airway. An emergency.","epiglottis + -itis: inflammation of the epiglottis."],
+["Conditions","Tonsillitis","","Infection of the palatine tonsils.","tonsil + -itis: inflammation of the tonsils."],
+["Conditions","Peritonsillar abscess","pair-ih-TON-sil-ar","A pus pocket next to an infected palatine tonsil.","peri- 'around' + tonsil. Abscess: Latin abscessus 'a going away.'"],
+["Conditions","Quinsy","KWIN-zee","A peritonsillar abscess that pushes the uvula off to one side. An emergency.","From Greek kynanche, 'dog choke' (kyon 'dog' + anchein 'to choke')."],
+["Conditions","Otitis media","oh-TYE-tis MEE-dee-uh","A middle ear infection.","Greek ous, otos 'ear' + -itis; media = Latin 'middle': inflammation of the middle ear."],
+["Conditions","Valsalva maneuver","val-SAL-vuh","Forcing air out against a closed airway (like pinching your nose and blowing) to pop the ears. Can change heart rate and blood pressure.","Named after Antonio Valsalva, the Italian anatomist who described it."],
+["Conditions","Vocal cord dysfunction (VCD)","","The vocal cords snap shut during breathing. Often mistaken for asthma. Treated with speech therapy.","The name describes it: the vocal cords are not functioning correctly."],
+["Conditions","Tracheal agenesis","ay-JEN-ih-sis","Born without a trachea, or with a very underdeveloped one.","a- 'not' + genesis 'creation': not created."],
+["Conditions","Tracheoesophageal fistula (TEF)","","An abnormal opening between the trachea and the esophagus.","Tracheo + esophageal. Fistula = Latin 'pipe': an abnormal pipe joining two organs."],
+["Conditions","Tracheomalacia","tray-kee-oh-muh-LAY-shuh","Weak, floppy tracheal walls.","trachea + Greek malakia 'softness': a soft trachea."],
+["Conditions","Tracheal stenosis","sten-OH-sis","A narrowed trachea.","Greek stenos 'narrow' + -osis 'condition': a condition of narrowness."],
+["Conditions","Atelectasis","at-uh-LEK-tuh-sis","Collapsed or partly collapsed lung tissue. Example: an ETT slipped into the right main stem, so the left lung collapses.","Greek ateles 'incomplete' + ektasis 'stretching': incomplete expansion."],
+["Conditions","Pneumonia","noo-MOH-nyuh","A lung infection (bacteria, viruses, or fungi).","Greek pneumon 'lung' + -ia 'condition.'"],
+["Conditions","Pulmonary edema","","Fluid in the lungs from heart failure, kidney failure, high altitude, or injury. (Not an infection.)","Pulmonary = Latin pulmo 'lung.' Edema = swelling with fluid."],
+["Conditions","ARDS","","Acute Respiratory Distress Syndrome: a severe inflammatory lung injury (from pneumonia, sepsis, bleeding, etc.).","The letters spell out the name: Acute (sudden) Respiratory Distress Syndrome."],
+["Conditions","Asthma","AZ-muh","Chronic airway inflammation with wheeze, cough, chest tightness, and airflow that varies.","Greek asthma 'panting, short-drawn breath.'"],
+["Conditions","Bronchiolitis","bron-kee-oh-LYE-tis","Infection of the bronchioles in young children, often caused by RSV.","bronchiole + -itis."],
+["Conditions","Bronchiectasis","bron-kee-EK-tuh-sis","Thickened, damaged, widened bronchi from repeated inflammation or infection (for example in cystic fibrosis).","bronchus + Greek ektasis 'stretching': stretched-out bronchi."],
+["Conditions","COPD","","Chronic Obstructive Pulmonary Disease: a preventable, long-term airflow limitation caused by noxious particles or gases (like smoke). Includes chronic bronchitis and emphysema.","The letters spell it out. Obstructive = blocks airflow. Pulmonary = of the lungs."],
+["Conditions","Chronic bronchitis","bron-KYE-tis","A COPD type: cough with sputum on most days for 3 months or more.","bronchus + -itis (inflamed bronchi) + chronic (long-lasting)."],
+["Conditions","Emphysema","em-fih-SEE-muh","A COPD type: alveolar walls are destroyed, so lungs lose elastic recoil and trap air.","Greek emphysan 'to blow in, inflate': lungs puffed up with trapped air."],
+["Conditions","Bulla / bleb","BULL-uh","Air-filled pockets in damaged lung. Over 1 cm = bulla, smaller = bleb.","Latin bulla 'bubble.' Bleb is an old word for a small blister or bubble."],
+
+// ---------- WORD PARTS ----------
+["Word parts","-itis","","Inflammation of (rhinitis, sinusitis, laryngitis, tonsillitis).","Greek suffix originally meaning 'disease of.' In medicine it now means inflammation."],
+["Word parts","-spasm","","A sudden, involuntary tightening of a muscle (laryngospasm, bronchospasm).","Greek spasmos 'a pulling, a tug.'"],
+["Word parts","-scope / -scopy","","A tool for looking (-scope) or the act of looking (-scopy): laryngoscope, bronchoscopy.","Greek skopein 'to look at.'"],
+["Word parts","-ostomy / stoma","","Making a surgical opening (tracheostomy). The opening itself is a stoma.","Greek stoma 'mouth': a new mouth (opening)."],
+["Word parts","-malacia","","Softening (tracheomalacia).","Greek malakia 'softness.'"],
+["Word parts","-ectasis","","Stretching or widening (atelectasis, bronchiectasis).","Greek ektasis 'stretching.'"],
+["Word parts","-pnea","NEE-uh","Breathing (apnea = no breathing).","Greek pnoia 'breath.'"],
+["Word parts","-ole","","Small (bronchiole = little bronchus).","Latin diminutive suffix meaning 'little.'"],
+["Word parts","-oid","","Shaped like (thyroid, cricoid, arytenoid, sphenoid, ethmoid).","Greek eidos 'shape, form.'"],
+["Word parts","hypo- / hyper-","","hypo- = under, too little.\nhyper- = over, too much.","Greek hypo 'under' and hyper 'over.'"],
+["Word parts","a- / an-","","Without, not (anosmia = no smell, apnea = no breathing).","Greek prefix meaning 'without.'"],
+["Word parts","dys-","","Bad, difficult, abnormal (dysphagia = hard to swallow).","Greek dys- 'bad, hard.'"],
+["Word parts","endo- / peri- / para-","","endo- = inside.\nperi- = around.\npara- = beside.","Greek endon 'within,' peri 'around,' para 'beside' (endotracheal, peritonsillar, paranasal)."],
+["Word parts","supra- / sub- / epi-","","supra- = above.\nsub- = below.\nepi- = upon, on top of.","Latin supra 'above,' sub 'under'; Greek epi 'upon' (supraglottic, subglottic, epiglottis)."],
+["Word parts","pseudo-","","False, fake (pseudostratified).","Greek pseudes 'false.'"],
+["Word parts","Body-part roots for the airway","","naso- / rhino- = nose\noro- = mouth\nlaryngo- = larynx\ntracheo- = trachea\nbroncho- = bronchus\npneumo- / pulmo- = lung","Pneumo- is from Greek pneumon 'lung.' Pulmo- is from Latin pulmo 'lung.' Same idea, two languages."],
+
+// ---------- NERVES ----------
+["Nerves","Cranial nerves","KRAY-nee-ul","12 pairs of nerves (I-XII) that come off the brain stem. Each is sensory, motor, or mixed.","Greek kranion 'skull.' They come off the brain inside the skull."],
+["Nerves","Sensory / motor / mixed","","Sensory = carries feeling TO the brain.\nMotor = carries commands FROM the brain to muscles.\nMixed = does both.\n(Book's Table 2-1: sensory only = I, II, VIII; motor only = IV, VI, XI, XII; mixed = III, V, VII, IX, X.)","Sensory = Latin sentire 'to feel.' Motor = Latin movere 'to move.'"],
+["Nerves","Afferent vs. efferent","AFF-er-ent / EFF-er-ent","Afferent = sensory, signals going toward the brain.\nEfferent = motor, signals going away from the brain.","Latin afferre 'to carry toward' and efferre 'to carry out.' Tip: Afferent = Arrive at the brain. Efferent = Exit the brain."],
+["Nerves","Vagus nerve (X)","VAY-gus","Mixed nerve to the heart, lungs, pharynx, larynx, trachea, bronchi, and gut. The longest cranial nerve.","Latin vagus 'wandering.' It wanders from the brain down through the chest to the belly."],
+["Nerves","Glossopharyngeal nerve (IX)","gloss-oh-fair-IN-jee-ul","Mixed nerve for taste, tongue movement, swallowing, saliva, and reflex control of blood pressure and breathing.","Greek glossa 'tongue' + pharynx 'throat': the tongue-and-throat nerve."],
+["Nerves","Phrenic nerve","FREN-ik","Sensory + motor nerve that makes the diaphragm contract. Roots: C3, C4, C5. ('C3, 4, 5 keep the diaphragm alive.')","Greek phren 'diaphragm' (also 'mind'): the diaphragm's nerve."],
+["Nerves","Cranial nerve order (mnemonic)","","On old Olympus's towering top a Finn and German viewed some hops:\nI Olfactory, II Optic, III Oculomotor, IV Trochlear, V Trigeminal, VI Abducens, VII Facial, VIII Auditory (vestibulocochlear), IX Glossopharyngeal, X Vagus, XI Accessory, XII Hypoglossal.","Each word's first letter matches a nerve name: On = Olfactory, old = Optic, Olympus's = Oculomotor, and so on."],
+
+// ---------- CONCEPTS ----------
+["Concepts","What are the jobs of the nose?","","It filters, warms, and humidifies the air you breathe in. It also gives you your sense of smell and helps with speech.","Think F-W-H: Filter, Warm, Humidify. Then add smell and speech.","Memory hook"],
+["Concepts","How does the nose filter air?","","Vibrissae (nose hairs) trap the big particles. Mucus traps the smaller ones. Cilia then sweep the mucus out.","Big stuff = hairs. Small stuff = mucus + cilia.","Memory hook"],
+["Concepts","How does the nose warm and humidify air?","","The nasal conchae (turbinates) add surface area, so air spends more time in contact with the warm, moist lining.","Conchae = extra surface area. More contact = more warming and moisture.","Memory hook"],
+["Concepts","What are the three parts of the pharynx, top to bottom?","","1. Nasopharynx: behind the nose. Adenoids and Eustachian tube openings.\n2. Oropharynx: soft palate to top of epiglottis. The part you can see. Vallecula is here.\n3. Laryngopharynx: top of epiglottis to bottom of cricoid, then the esophagus.","N-O-L, top to bottom: Nose, Oral, Larynx. The pharynx runs from the base of the skull to the cricoid cartilage.","Memory hook"],
+["Concepts","What are the paranasal sinuses and what do they do?","","Four pairs: frontal, sphenoid, ethmoid, maxillary. They lighten the head, add resonance to the voice, and make mucus. They have a ciliated lining.","FSEM: Frontal, Sphenoid, Ethmoid, Maxillary.","Memory hook"],
+["Concepts","What is Waldeyer's ring made of?","","A ring of lymph tissue around the throat: the pharyngeal tonsil (adenoids), 2 tubal tonsils, 2 palatine tonsils, and the lingual tonsils.","It's a ring: adenoids (top), tubal (sides, top), palatine (sides), lingual (bottom, tongue).","Memory hook"],
+["Concepts","Mouth facts: teeth and tongue","","Teeth: 20 baby (deciduous) teeth in kids; 32 permanent teeth in adults (per jaw: 4 incisors, 2 canines, 4 premolars, 6 molars).\nTongue: largest organ in the mouth. Taste buds sit in papillae. The lingual frenulum connects it to the floor of the mouth.","Adult math: 16 per jaw = 4 + 2 + 4 + 6, times 2 jaws = 32.","Memory hook"],
+["Concepts","Tongue muscles: extrinsic vs. intrinsic","","Extrinsic (outer): genioglossus, hyoglossus, styloglossus, palatoglossus. They move the tongue in and out and side to side.\nIntrinsic (inner, 4 paired): superior longitudinal, inferior longitudinal, transverse, vertical. They change its shape.","Extrinsic = moves the whole tongue. Intrinsic = reshapes it.","Memory hook"],
+["Concepts","Three types of muscle","","Skeletal: striated, voluntary.\nCardiac: striated, involuntary, beats on its own (autorhythmicity).\nSmooth: not striated, involuntary (blood vessels, organs, airways).","Airway muscle (bronchioles, trachealis) is smooth muscle.","Memory hook"],
+["Concepts","Phases of swallowing","","1. Oral preparatory and oral transit\n2. Pharyngeal\n3. Esophageal\nBreathing briefly pauses during the swallow (deglutition apnea).","Follows the food: mouth, then pharynx, then esophagus.","Memory hook"],
+["Concepts","Epithelium by location (the big map)","","First third of nose: stratified squamous.\nRest of nose, nasopharynx, trachea, bronchi: pseudostratified columnar, ciliated, with goblet cells.\nLaryngopharynx: nonciliated stratified squamous.\nTerminal bronchioles: cuboidal.\nAlveoli: simple squamous (type I cells).","Tough layered lining where there's wear (front of nose, swallowing area). Cilia + mucus lining where air needs cleaning. Thin single layer where gas has to cross (alveoli).","Memory hook"],
+["Concepts","What lines the trachea?","","Pseudostratified ciliated columnar epithelium with goblet cells.","Same lining as the bronchi and the back of the nose: a cleaning lining.","Memory hook"],
+["Concepts","How the mucociliary escalator works","","1. Goblet cells and submucosal glands make mucus.\n2. Mucus (gel layer) traps dust and germs.\n3. Cilia beat in the thin sol layer underneath.\n4. They push the mucus up toward the throat to be swallowed or coughed out.","Sol layer = the cilia's 'swimming pool.' Gel layer = the sticky 'flypaper' floating on top.","Memory hook"],
+["Concepts","What are the larynx cartilages?","","3 single: thyroid (largest), cricoid (only complete ring), epiglottis.\n3 paired: arytenoid, corniculate, cuneiform.","Paired ones are A, C, C. The cricoid is the only complete ring.","Memory hook"],
+["Concepts","Where is the larynx and what does it do?","","Below the hyoid bone at about C3-C6. It protects the airway during swallowing, keeps the airway open, and makes your voice. It's the dividing line between upper and lower airway.","Think of it as a gatekeeper: air through, food away, voice on.","Memory hook"],
+["Concepts","Vocal cord muscles: what opens and closes the glottis?","","OPENS: posterior cricoarytenoid (the only one that opens it).\nCLOSES: lateral cricoarytenoid and transverse arytenoid. (Oblique arytenoids move the folds together or apart.)","Only ONE muscle opens the glottis. Everything else closes it or changes tension.","Memory hook"],
+["Concepts","Vocal cord muscles: pitch and tension","","Cricothyroid: tightens and thins the vocal folds, raising pitch.\nThyroarytenoid: relaxes the vocal ligaments.","Cricothyroid = tight = higher pitch.","Memory hook"],
+["Concepts","What is the trachea like?","","Starts at about C6. 16-20 C-shaped hyaline cartilage rings with the open side facing BACK. The trachealis muscle closes the gap. The esophagus sits right behind it. Lined with pseudostratified ciliated columnar epithelium + goblet cells.","C open to the back, toward the esophagus. Trachealis squeezes to force air out harder when you cough.","Memory hook"],
+["Concepts","Right vs. left main stem bronchus","","Right: wider, shorter, steeper (20-30 degree angle). Left: narrower, longer, 45-55 degree angle. Both have C-shaped cartilage rings.","Right = straighter path = where aspirated material and a too-deep ETT end up.","Memory hook"],
+["Concepts","Where does cartilage stop in the airway?","","Cartilaginous airways: trachea, main stem, lobar, segmental, subsegmental bronchi.\nNoncartilaginous: bronchioles and alveolar ducts. The cartilage thins as you go down and is gone at the bronchioles.","No cartilage = smooth muscle controls how open the airway is (and why bronchospasm matters).","Memory hook"],
+["Concepts","Airway generations (numbers to know)","","Carina = generation 1. Lobar bronchi begin gen 2.\nBronchioles: gen 10-15 (under 1 mm).\nTerminal bronchioles: gen 16-19 (end of conducting zone).\nRespiratory bronchioles: gen 20-23.\nAlveolar ducts: gen 24-27.\nAlveolar sacs: gen 28.","Conducting zone ends at gen 19. Gas exchange starts at gen 20.","Memory hook"],
+["Concepts","What do the bronchiole muscles do?","","Spiral smooth muscle wraps each bronchiole. Contract = airway narrows (constricts). Relax = airway opens (dilates). With no cartilage, bronchioles can collapse under high pressure.","This is why asthma (muscle tightening) narrows the small airways so much.","Memory hook"],
+["Concepts","What changes at the terminal bronchioles?","","Cilia and mucus cells disappear, the lining becomes cuboidal, and club (Clara) cells appear. It's the end of the conducting zone.","Last stop before the respiratory zone: the lining gets thinner and simpler.","Memory hook"],
+["Concepts","Where does the respiratory zone start?","","At the acinus: about 3 generations of respiratory bronchioles, 3 of alveolar ducts, and 15-20 alveolar sac clusters.","Acinus = grape cluster = where the gas swap begins.","Memory hook"],
+["Concepts","Alveoli at a glance","","About 0.2 mm wide. About 480 million in an adult (range 274-790 million). Pores of Kohn connect neighboring alveoli.","480 million tiny balloons give the lungs a huge surface for gas exchange.","Memory hook"],
+["Concepts","Type III alveolar (brush) cells","","Function unknown. They may act as a chemical sensor (chemoreceptor).","I = gas exchange, II = surfactant, III = mystery.","Memory hook"],
+["Concepts","What does surfactant do and what is in it?","","It stops the alveoli from collapsing at low volumes. Made of phospholipids (main one: DPPC/lecithin), proteins (SP-A, SP-B, SP-C, SP-D), and cholesterol. Made by type II cells.","Soap-like film that lowers surface tension, like soap breaking up water's grip.","Memory hook"],
+["Concepts","Isothermic saturation boundary: what happens there?","","About 2-3 generations below the carina, inspired air reaches body temperature (37 C) and is fully saturated with water. Below this point temperature and humidity stay constant. It moves lower with mouth breathing or cold air.","The nose did the work before; this is where the air is 'finished.'","Memory hook"],
+["Concepts","Why use an artificial airway?","","To bypass the upper airway, relieve an obstruction, allow suctioning, prevent aspiration, and give a route for mechanical ventilation.","Think: get past a blockage, protect the lungs, connect the machine.","Memory hook"],
+["Concepts","Which airway for which situation?","","Oropharyngeal airway: UNCONSCIOUS patients only (keeps tongue off the throat).\nNasopharyngeal airway (nasal trumpet): soft flared tube through the nose.\nSupraglottic (LMA, SALT): bag ventilation when intubation or bag-mask fails.\nETT: through mouth or nose into the trachea.\nTrach tube: through a stoma in the neck.","OPA = out cold. If the patient can gag, an OPA is the wrong choice.","Memory hook"],
+["Concepts","Macintosh vs. Miller blade","","Macintosh = curved blade.\nMiller = straight blade.\n(A laryngoscope = light + handle + blade.)","Learn them as a pair: curved = Mac, straight = Miller.","Memory hook"],
+
+// ---------- ETT FACTS ----------
+["ETT facts","Where should the ETT tip sit?","","About 4-6 cm above the carina.","Too high = can pop out through the cords. Too low = right main stem.","Memory hook"],
+["ETT facts","What happens if the ETT goes too deep?","","It slips into the right main stem bronchus: the right lung overinflates (hyperinflation) and the left lung collapses (atelectasis).","Deep = right. The right bronchus is straighter, so the tube follows it.","Memory hook"],
+["ETT facts","What if the ETT goes into the esophagus?","","Life-threatening. Air goes to the stomach instead of the lungs: distension, vomiting and aspiration risk, and the stomach pushes on the diaphragm. Placement is checked with a chest x-ray.","The airway is in FRONT, the esophagus is BEHIND. Wrong hole = no oxygen to the lungs.","Memory hook"],
+["ETT facts","ETT sizing","","Size = internal diameter in mm.\nPremature: 2.5-3.0 uncuffed.\nFull-term: 3.0-3.5 uncuffed.\n6 mo-1 yr: 3.0-4.5 uncuffed.\n1-6 yr: 4.5-5.5 uncuffed.\n6-10 yr: 5.5-6.5 (uncuffed or cuffed).\n10 yr-adolescent: 6.5-8.0 cuffed.\nAdolescents/adults: 7.0-9.0 cuffed.","Bigger patient = bigger tube. Tiny airways (kids) traditionally get uncuffed tubes because the narrowest spot is at the cricoid.","Memory hook"],
+["ETT facts","ETT parts","","Cuff, pilot balloon (with one-way valve), Murphy eye, subglottic suction port, left-facing bevel tip, radiopaque blue line (shows on x-ray), and a 15 mm connector.","Most are named after what they do: cuff seals, port suctions, 15 mm connector fits every ventilator.","Memory hook"],
+["ETT facts","What is printed on an ETT?","","Manufacturer, size (inside diameter in mm), depth marks in cm, oral/nasal cut mark, 'Do Not Reuse,' IT (implant tested = safe in living tissue), and Z79 (meets ANSI Z79 committee requirements).","Size is the ID in mm. Depth marks are in cm. IT means the plastic is safe for the body.","Memory hook"],
+["ETT facts","How does the cuff get inflated?","","Through the cuff inflation lumen, to the pilot balloon, with a one-way pilot valve at the end. A leak around the cuff means microaspiration risk (pneumonia).","Pilot balloon = the cuff's gauge. If it's flat, the cuff is deflated.","Memory hook"],
+
+// ---------- COMPARE PAIRS ----------
+["Compare pairs","Laryngospasm vs. bronchospasm","","Laryngospasm: the vocal cords spasm shut (GERD, anxiety, stress).\nBronchospasm: the muscle in the bronchiole walls tightens.","Larynx = voice box (top). Bronchi = lower airway muscles.","Memory hook"],
+["Compare pairs","Croup vs. epiglottitis","","Croup: viral infection (often parainfluenza) of the vocal cords, trachea, and bronchi. Barking cough, inspiratory stridor.\nEpiglottitis: swollen epiglottis that can block the airway. Emergency (bacterial; Strep pneumoniae, group A/B/C strep in adults).","Croup = sound problem (stridor). Epiglottitis = blockage problem.","Memory hook"],
+["Compare pairs","Anterior vs. posterior epistaxis","","Anterior: from the septum, most common. First aid: sit up, lean forward, pinch the nose for 5-10 minutes.\nPosterior: from larger vessels in the back of the nasopharynx, older adults, more serious. Do NOT pinch.","Front bleed = pinch. Back bleed = pinching won't reach it, get help.","Memory hook"],
+["Compare pairs","Alar collapse vs. nasal valve collapse","","Alar collapse: the nostrils visibly close when breathing in.\nNasal valve collapse: the narrowest part of the nasal airway collapses. Linked to snoring and sleep apnea. Treated with CPAP or surgery.","Alar = the outside wings. Valve = the narrow inside gate.","Memory hook"],
+["Compare pairs","Chronic bronchitis vs. emphysema","","Both are COPD.\nChronic bronchitis: cough with sputum for 3+ months.\nEmphysema: alveolar walls destroyed, lungs lose elastic recoil.","Bronchitis = airway mucus problem. Emphysema = alveolus (air sac) wall problem.","Memory hook"],
+["Compare pairs","Pneumonia vs. pulmonary edema","","Pneumonia: lung infection (bacteria, viruses, fungi). Fever, chills, cough.\nPulmonary edema: fluid in the airways from heart failure, kidney failure, altitude, or injury. Frothy or blood-tinged mucus.","Pneumonia = germs. Edema = fluid.","Memory hook"],
+["Compare pairs","Peritonsillar abscess vs. quinsy","","Peritonsillar abscess: pus pocket next to an infected palatine tonsil.\nQuinsy: the same infection pushing the uvula off to one side. Emergency; needs IV antibiotics and drainage.","Quinsy = abscess that bends the uvula.","Memory hook"],
+["Compare pairs","Vocal cord dysfunction vs. asthma","","VCD: the vocal cords snap shut during breathing (upper airway). Often mistaken for asthma. Treated with speech therapy.\nAsthma: chronic inflammation of the lower airways with wheeze, cough, and variable airflow limitation.","VCD = at the cords. Asthma = in the lungs' airways.","Memory hook"],
+
+// ---------- CRANIAL NERVES ----------
+["Cranial nerves","Which cranial nerves are sensory only, motor only, or mixed?","","Sensory only: I, II, VIII.\nMotor only: IV, VI, XI, XII.\nMixed (tied to breathing): III, V, VII, IX, X.\n(Per the book's Table 2-1.)","Mixed five (3, 5, 7, 9, 10) are the ones the book links to respiration.","Memory hook"],
+["Cranial nerves","CN I","","Olfactory. Sensory. Smell. Exits through the cribriform plate.","Mnemonic word: On","Memory hook"],
+["Cranial nerves","CN II","","Optic. Sensory. Vision.","Mnemonic word: old","Memory hook"],
+["Cranial nerves","CN III","","Oculomotor. Mixed. Eye muscles (not superior oblique or lateral rectus) and parasympathetic supply that constricts the pupils.","Mnemonic word: Olympus's","Memory hook"],
+["Cranial nerves","CN IV","","Trochlear. Motor. Eye movement (superior oblique).","Mnemonic word: towering","Memory hook"],
+["Cranial nerves","CN V","","Trigeminal. Mixed. Muscles of the head and face, chewing. Three branches: ophthalmic, maxillary, mandibular.","Mnemonic word: top. 'Tri-' = three branches.","Memory hook"],
+["Cranial nerves","CN VI","","Abducens. Motor. Eye movement (lateral rectus).","Mnemonic word: a","Memory hook"],
+["Cranial nerves","CN VII","","Facial. Mixed. Facial expression, taste, tear and salivary glands, mucous glands of the mouth and nose.","Mnemonic word: Finn","Memory hook"],
+["Cranial nerves","CN VIII","","Vestibulocochlear (auditory). Sensory. Hearing and balance.","Mnemonic word: and","Memory hook"],
+["Cranial nerves","CN IX","","Glossopharyngeal. Mixed. Taste, tongue movement, swallowing, saliva, and reflex control of blood pressure and breathing.","Mnemonic word: German","Memory hook"],
+["Cranial nerves","CN X","","Vagus. Mixed. Heart, lungs, pharynx, larynx, trachea, bronchi, and GI tract. The longest cranial nerve.","Mnemonic word: viewed. Vagus = wandering.","Memory hook"],
+["Cranial nerves","CN XI","","Spinal accessory. Motor. Shoulder movement (sternocleidomastoid and trapezius). The only cranial nerve that both enters and exits the skull.","Mnemonic word: some","Memory hook"],
+["Cranial nerves","CN XII","","Hypoglossal. Motor. Tongue muscles (except palatoglossus) and swallowing.","Mnemonic word: hops. Hypo = under, glossal = tongue: under the tongue.","Memory hook"]
+];
+
+// ---------- pictures: original schematic drawings (not from the textbook) ----------
+const T=(x,y,s,c,a)=>`<text class="${c||""}" x="${x}" y="${y}" text-anchor="${a||"start"}">${s}</text>`;
+const LN=(x1,y1,x2,y2,c,x)=>{const s=x&&x.includes('stroke="');return `<line class="${s?"":(c||"lead")}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${s&&!x.includes('stroke-width')?'stroke-width="1.8" stroke-linecap="round" ':''}${x||""}/>`;};
+const RC=(x,y,w,h,c,r)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}"/>`;
+const PA=(d,c,x)=>{const s=x&&x.includes('stroke="');return `<path class="${s?"":c}" d="${d}" ${s?'fill="none" stroke-linecap="round" ':''}${x||""}/>`;};
+const CI=(x,y,r,c,e)=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}" ${e||""}/>`;
+const EL=(x,y,rx,ry,c,e)=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${e||""}/>`;
+const SV=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const NUM=(x,y,n)=>CI(x,y,8,"gray")+T(x,y+4,n,"h","middle");
+// ---------- diagrams (v2): original schematics, large text, labels outside with leader lines ----------
+const PICS=(()=>{
+// ===== Redrawn diagrams v2: original schematics, big text, labels outside with leader lines =====
+const TEAL="#5fc4b0",CORAL="#e8956b",BLUE="#6aa7e8",PURPLE="#a99bf0",RED="#e06a6a",GRAY="#8d8d8d",LEAD="#a0a0a0";
+const S2=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const tx=(x,y,s,c,a)=>`<text class="${c||""}" x="${x}" y="${y}" text-anchor="${a||"start"}">${s}</text>`;
+const pa=(d,c,x)=>`<path class="${c}" d="${d}" ${x||""}/>`;
+const rc=(x,y,w,h,c,r,x2)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" ${x2||""}/>`;
+const el=(x,y,rx,ry,c,x2)=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${x2||""}/>`;
+const ci=(x,y,r,c,x2)=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}" ${x2||""}/>`;
+const ln=(x1,y1,x2,y2,col,w,x3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w||2}" stroke-linecap="round" ${x3||""}/>`;
+const stroke=(d,col,w,x3)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" ${x3||""}/>`;
+const AR={T:'marker-end="url(#aT)"',C:'marker-end="url(#aC)"',G:'marker-end="url(#aG)"',B:'marker-end="url(#aB)"'};
+// label with leader: point (px,py) -> text at (lx,ly). side 'r' = text starts at lx, 'l' = text ends at lx
+function lab(px,py,side,lx,ly,main,sub,cls,st){
+  const dir=side==="r"?1:-1, el_=lx-dir*(12+(st||0)*8);
+  const d=(Math.abs(py-ly)<1)?`M${px},${py} H${lx-dir*4}`:`M${px},${py} H${el_} V${ly} H${lx-dir*4}`;
+  let s=`<path d="${d}" fill="none" stroke="${LEAD}" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${px}" cy="${py}" r="3.2" fill="#d6d6d6"/>`;
+  const a=side==="r"?"start":"end";
+  if(sub) s+=tx(lx,ly-1,main,cls||"h",a)+tx(lx,ly+16,sub,"m",a); else s+=tx(lx,ly+5,main,cls||"",a);
+  return s;
+}
+function labs(items,side,lx,gap){
+  items.forEach(i=>{ if(i.y==null) i.y=i.py; });
+  items.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<items.length;i++){ const g=(items[i].s||items[i-1].s)?Math.max(gap,38):gap; if(items[i].y<items[i-1].y+g) items[i].y=items[i-1].y+g; }
+  return items.map((i,k)=>lab(i.px,i.py,side,lx,i.y,i.m,i.s,i.c,k%4)).join("");
+}
+// copies of the old helper style for reused body outlines
+
+const P2={};
+
+/* ---------- 1. lungs ---------- */
+P2.lungs={cap:"Front view. Patient's right is on your left.",svg:(()=>{
+  const RLd="M282,76 C262,58 222,62 186,94 C146,130 126,198 128,252 C130,292 152,314 192,316 L272,316 C286,262 288,140 282,76Z";
+  const LLd="M318,76 C338,58 378,62 414,94 C454,130 474,198 472,252 C470,292 448,314 408,316 L346,316 C340,298 352,278 356,264 C338,248 318,228 320,190 C322,140 322,104 318,76Z";
+  let b=`<defs><clipPath id="l2R"><path d="${RLd}"/></clipPath><clipPath id="l2L"><path d="${LLd}"/></clipPath></defs>`;
+  b+=`<g clip-path="url(#l2R)"><polygon class="teal" points="100,40 300,40 300,172 100,172"/><polygon class="blue" points="100,172 300,172 300,202 100,262"/><polygon class="purple" points="100,262 300,202 300,330 100,330"/></g>`;
+  b+=`<g clip-path="url(#l2L)"><polygon class="teal" points="310,40 500,40 500,250 310,170"/><polygon class="purple" points="310,170 500,250 500,330 310,330"/></g>`;
+  b+=pa(RLd,"o")+pa(LLd,"o");
+  b+=ln(300,24,300,96,TEAL,14)+ln(300,96,236,150,TEAL,9)+ln(300,96,364,150,TEAL,9);
+  [[236,150,204,138],[236,150,214,174],[236,150,248,216],[364,150,398,134],[364,150,394,184]].forEach(l=>{b+=ln(l[0],l[1],l[2],l[3],TEAL,4);});
+  b+=tx(200,112,"Upper lobe","","middle")+tx(184,208,"Middle lobe","","middle")+tx(196,288,"Lower lobe","","middle");
+  b+=tx(412,112,"Upper lobe","","middle")+tx(414,285,"Lower lobe","","middle");
+  b+=lab(307,48,"r",340,48,"Trachea");
+  b+=tx(200,348,"Right lung: 3 lobes","h","middle")+tx(400,348,"Left lung: 2 lobes","h","middle")+tx(400,367,"has a notch where the heart sits","m","middle");
+  return S2(600,376,b);})()};
+
+/* ---------- 2. air path ---------- */
+P2.airpath={cap:"The path air takes, in order.",svg:(()=>{
+  const rows=[["Nose and mouth","warm, filter, moisten the air","teal"],["Pharynx","throat: air and food share it","teal"],["Larynx","voice box","gray"],["Trachea","windpipe","blue"],["Bronchi","branch into the two lungs","blue"],["Bronchioles","small airways, no cartilage","blue"],["Alveoli","gas exchange happens here","coral"]];
+  let b=""; const y0=14,p=62,h=50;
+  rows.forEach((r,i)=>{ const y=y0+i*p; b+=rc(20,y,260,h,r[2],8)+tx(36,y+22,r[0],"h")+tx(36,y+40,r[1],"m"); if(i<6) b+=ln(150,y+h+2,150,y+p-2,"#9a9a9a",2,AR.G); });
+  const br=(x,a,c)=>stroke(`M${x-9},${a} H${x} V${c} H${x-9}`,"#9a9a9a",2);
+  b+=br(304,y0,y0+2*p+h)+tx(318,y0+p+h/2-4,"Upper airway","h")+tx(318,y0+p+h/2+14,"nose to larynx","m");
+  b+=br(304,y0+3*p,y0+6*p+h)+tx(318,y0+4.5*p+h/2-4,"Lower airway","h")+tx(318,y0+4.5*p+h/2+14,"trachea to alveoli","m");
+  b+=br(448,y0,y0+5*p+h)+tx(462,y0+2.5*p+h/2-14,"Conducting zone","h")+tx(462,y0+2.5*p+h/2+4,"carries air only,","m")+tx(462,y0+2.5*p+h/2+21,"no gas exchange","m");
+  b+=br(448,y0+6*p,y0+6*p+h)+tx(462,y0+6*p+h/2-2,"Respiratory zone","h")+tx(462,y0+6*p+h/2+16,"gas exchange","m");
+  b+=tx(300,y0+6*p+h+30,"The conducting zone ends at the terminal bronchioles. Gas exchange starts after.","m","middle");
+  return S2(600,y0+6*p+h+48,b);})()};
+
+/* ---------- 3. breathing vs ventilation vs respiration ---------- */
+P2.bvr={cap:"Same air movement, different words.",svg:(()=>{
+  let b=""; const xs=[5,205,405];
+  xs.forEach(x=>{ b+=rc(x,6,190,326,"gray",14); });
+  const lungs=(cx,y)=>el(cx-38,y,30,46,"teal")+el(cx+38,y,30,46,"teal");
+  const head=(cx,a,l1,l2)=>tx(cx,36,a,"h","middle")+tx(cx,58,l1,"m","middle")+tx(cx,76,l2,"m","middle");
+  const airArrows=(cx,y1,y2)=>ln(cx-22,y1,cx-22,y2,TEAL,3.5,AR.T)+ln(cx+22,y2,cx+22,y1,CORAL,3.5,AR.C)+tx(cx-32,(y1+y2)/2+5,"in","tt","end")+tx(cx+32,(y1+y2)/2+5,"out","tc");
+  let cx=100;
+  b+=head(cx,"Breathing","Air moves","in and out")+ln(cx,106,cx,206,GRAY,9)+ln(cx,206,cx-34,222,GRAY,7)+ln(cx,206,cx+34,222,GRAY,7)+lungs(cx,258)+airArrows(cx,116,190)+tx(cx,318,"Airways and lungs","m","middle");
+  cx=300;
+  b+=head(cx,"Ventilation","A machine","moves the air")+rc(cx-48,92,96,34,"coral",6)+tx(cx,115,"Machine","","middle")+ln(cx,126,cx,206,GRAY,9)+ln(cx,206,cx-34,222,GRAY,7)+ln(cx,206,cx+34,222,GRAY,7)+lungs(cx,258)+airArrows(cx,136,190)+tx(cx,318,"Tube and ventilator","m","middle");
+  cx=500;
+  b+=head(cx,"Respiration","Gas swap","at the cells")+rc(cx-74,100,148,36,"red",18)+tx(cx,123,"Blood","","middle")+ci(cx,250,46,"purple")+tx(cx,256,"Cell","","middle")+ln(cx-24,142,cx-24,196,TEAL,3.5,AR.T)+ln(cx+24,196,cx+24,142,CORAL,3.5,AR.C)+tx(cx-34,174,"O₂","tt","end")+tx(cx+34,174,"CO₂","tc")+tx(cx,318,"Every cell in the body","m","middle");
+  return S2(600,338,b);})()};
+
+/* ---------- 4. diaphragm ---------- */
+P2.diaphragm={cap:"Side-to-side view of the chest.",svg:(()=>{
+  let b="";
+  const pan=(x0,con)=>{
+    let s=rc(x0+20,58,250,190,"o",46);
+    const cy=con?152:130, ry=con?70:52;
+    s+=el(x0+95,cy,38,ry,"blue")+el(x0+195,cy,38,ry,"blue")+tx(x0+95,cy+5,"Lung","","middle")+tx(x0+195,cy+5,"Lung","","middle");
+    s+=stroke(con?`M${x0+40},234 Q${x0+145},224 ${x0+250},234`:`M${x0+40},234 Q${x0+145},150 ${x0+250},234`,CORAL,6);
+    s+=ln(x0+145,6,x0+145,54,TEAL,3.5,AR.T)+tx(x0+160,26,"Air in","tt");
+    s+=tx(x0+145,266,"abdomen below","m","middle");
+    s+=tx(x0+145,292,con?"Contracted: flat":"Relaxed: dome","h","middle")+tx(x0+145,312,con?"more room, so air flows in":"less room in the chest","m","middle");
+    return s; };
+  b+=pan(5,false)+pan(305,true);
+  b+=rc(5,330,590,44,"gray",10)+tx(300,358,"The phrenic nerve (roots C3, C4, C5) tells the diaphragm to contract.","","middle");
+  return S2(600,384,b);})()};
+
+/* ---------- 5. nose ---------- */
+P2.nose={cap:"Side view of the inside of the nose.",svg:(()=>{
+  let b="";
+  b+=stroke("M196,176 C190,130 196,84 216,54 C234,28 266,16 304,14","#6d6d6d",2)+pa("M190,176 C194,140 222,118 262,114 L430,110 L430,252 L240,252 C212,252 186,222 190,176Z","gray");
+  b+=el(280,70,44,22,"teal",'style="stroke-dasharray:5 4;fill-opacity:.15"')+el(396,72,34,20,"teal",'style="stroke-dasharray:5 4;fill-opacity:.15"');
+  b+=rc(430,110,60,142,"blue",4);
+  [[206,246,212,230],[220,249,226,232],[234,250,240,234],[200,222,212,228]].forEach(l=>{b+=ln(l[0],l[1],l[2],l[3],"#bdbdbd",2.6);});
+  b+=stroke("M430,136 C380,138 334,142 296,154","#5fc4b0",11)+stroke("M430,172 C380,174 322,178 262,192","#5fc4b0",11)+stroke("M430,210 C380,212 310,218 240,228","#5fc4b0",11);
+  b+=stroke("M205,252 H430",CORAL,5);
+  b+=ln(176,312,196,262,TEAL,3,AR.T)+tx(208,308,"Air in","tt");
+  b+=tx(280,34,"Frontal sinus","","middle")+tx(410,34,"Sphenoid sinus","","middle");
+  b+=lab(296,154,"l",160,148,"Superior concha")+lab(262,192,"l",160,186,"Middle concha")+lab(240,228,"l",160,224,"Inferior concha","the largest");
+  b+=lab(206,222,"l",160,272,"Nasal vestibule","has nose hairs (vibrissae)")+lab(260,252,"l",160,330,"Hard palate","floor of the nose");
+  b+=lab(490,181,"r",506,181,"Nasopharynx");
+  return S2(600,352,b);})()};
+
+/* ---------- 6. pharynx ---------- */
+P2.pharynx={cap:"Side view, face pointing left.",svg:(()=>{
+  let b="";
+  b+=rc(150,56,100,46,"teal",12)+rc(150,128,100,52,"blue",12)+el(200,160,40,14,"gray");
+  b+=rc(250,52,90,64,"teal")+rc(250,116,90,80,"blue")+rc(250,196,90,76,"coral");
+  b+=stroke("M150,114 H238",GRAY,3)+pa("M236,110 L250,114 L250,134 L240,142 L234,126Z","purple")+el(243,146,6,14,"purple");
+  b+=pa("M250,204 C270,200 272,226 256,242Z","purple");
+  b+=rc(250,276,42,18,"red",4)+rc(252,294,38,70,"teal")+rc(298,276,42,88,"gray");
+  b+=tx(142,84,"Nasal cavity","","end")+tx(142,119,"Hard palate","","end")+tx(142,158,"Oral cavity","","end");
+  b+=lab(243,160,"l",142,204,"Soft palate + uvula");
+  b+=lab(252,226,"l",142,248,"Epiglottis");
+  b+=lab(252,284,"l",142,292,"Larynx");
+  b+=lab(270,330,"l",142,336,"Trachea","air goes here");
+  b+=lab(340,84,"r",366,84,"Nasopharynx","adenoids, Eustachian tubes");
+  b+=lab(340,156,"r",366,156,"Oropharynx","soft palate to top of epiglottis");
+  b+=lab(340,234,"r",366,234,"Laryngopharynx","to the bottom of the cricoid");
+  b+=lab(340,330,"r",366,330,"Esophagus","food goes here");
+  return S2(600,384,b);})()};
+
+/* ---------- 7. larynx ---------- */
+P2.larynx={cap:"Front view (left) and back view (right).",svg:(()=>{
+  let b="";
+  // FRONT (center x=200)
+  b+=pa("M200,24 C240,24 242,70 214,94 L186,94 C158,70 160,24 200,24Z","purple");
+  b+=pa("M146,104 L192,96 L200,108 L208,96 L254,104 L246,196 L200,214 L154,196Z","teal")+ln(200,108,200,212,GRAY,1.6);
+  b+=rc(152,222,96,32,"coral",14);
+  [264,284,304].forEach(y=>{b+=rc(158,y,84,14,"gray",5);});
+  b+=lab(168,60,"l",118,60,"Epiglottis","single")+lab(158,150,"l",118,150,"Thyroid","single, largest")+lab(154,238,"l",118,238,"Cricoid","single, only full ring")+lab(160,291,"l",118,300,"Trachea rings");
+  b+=tx(200,344,"Front view","h","middle");
+  // BACK (center x=410)
+  b+=pa("M410,26 C440,26 444,64 428,88 L392,88 C376,64 380,26 410,26Z","purple",'style="fill-opacity:.12;stroke-opacity:.5"');
+  b+=rc(346,112,14,112,"teal",5,'style="fill-opacity:.15"')+rc(460,112,14,112,"teal",5,'style="fill-opacity:.15"');
+  b+=stroke("M394,88 L388,146",PURPLE,2,'stroke-dasharray="4 3"')+stroke("M426,88 L432,146",PURPLE,2,'stroke-dasharray="4 3"');
+  b+=ln(392,108,389,124,GRAY,6)+ln(428,108,431,124,GRAY,6);
+  b+=pa("M366,176 L454,176 L468,262 L352,262Z","coral");
+  b+=`<polygon class="teal" points="372,176 400,176 388,142"/><polygon class="teal" points="420,176 448,176 432,142"/>`;
+  b+=ci(388,138,6,"purple")+ci(432,138,6,"purple");
+  b+=lab(432,108,"r",494,100,"Cuneiforms","paired")+lab(438,138,"r",494,146,"Corniculates","paired")+lab(448,166,"r",494,196,"Arytenoids","paired")+lab(462,230,"r",494,250,"Cricoid","back plate");
+  b+=tx(410,344,"Back view","h","middle");
+  b+=tx(300,376,"Cuneiforms are small rods in the folds that run from the epiglottis to the arytenoids.","m","middle");
+  return S2(600,388,b);})()};
+
+/* ---------- 8. vocal cords ---------- */
+P2.vocalcords={cap:"Looking down at the larynx from above. Front is at the top.",svg:(()=>{
+  let b="";
+  const view=(cx,open)=>{
+    let s=pa(`M${cx-50},58 Q${cx},14 ${cx+50},58 Q${cx},40 ${cx-50},58Z`,"purple");
+    s+=tx(cx,16,"FRONT","m","middle")+tx(cx,262,"BACK","m","middle");
+    const a=open?[-36,36]:[-8,8];
+    if(open) s+=`<polygon points="${cx},82 ${cx-34},222 ${cx+34},222" fill="#0b0b0b" stroke="none"/>`;
+    s+=ln(cx,76,cx+a[0],224,TEAL,10)+ln(cx,76,cx+a[1],224,TEAL,10)+el(cx+a[0]-4,236,13,10,"coral")+el(cx+a[1]+4,236,13,10,"coral");
+    return s; };
+  b+=view(150,true)+view(450,false);
+  b+=lab(124,150,"l",70,150,"Vocal","cords")+lab(150,160,"r",200,128,"Glottis","(open)");
+  b+=lab(442,150,"l",386,150,"Vocal","cords")+lab(450,170,"r",486,170,"Glottis","(slit)");
+  b+=lab(112,240,"l",70,262,"Arytenoids");
+  b+=tx(150,296,"OPEN: breathing","h","middle")+tx(150,316,"posterior cricoarytenoid","m","middle")+tx(150,333,"opens it","m","middle");
+  b+=tx(450,296,"CLOSED: swallowing, voice","h","middle")+tx(450,316,"lateral cricoarytenoid +","m","middle")+tx(450,333,"transverse arytenoid close it","m","middle");
+  return S2(600,350,b);})()};
+
+/* ---------- 9. trachea ring ---------- */
+P2.trachearing={cap:"Cross-section of the trachea, seen from above.",svg:(()=>{
+  let b="";
+  b+=stroke("M190,219.3 A80,80 0 1 1 270,219.3",TEAL,18)+stroke("M190,219.3 Q230,207 270,219.3",CORAL,10);
+  b+=el(230,266,38,20,"gray");
+  b+=tx(230,156,"Air","","middle");
+  b+=tx(230,24,"Front (anterior)","m","middle")+tx(230,330,"Back (posterior)","m","middle");
+  b+=lab(298,100,"r",380,84,"C-shaped hyaline cartilage","keeps the airway open")+lab(256,214,"r",380,174,"Trachealis muscle","smooth muscle, closes the C")+lab(266,270,"r",380,270,"Esophagus","right behind the trachea");
+  return S2(600,340,b);})()};
+
+/* ---------- 10. carina ---------- */
+P2.carina={cap:"Front view. Patient's right is on your left.",svg:(()=>{
+  let b="";
+  b+=ln(300,152,300,262,GRAY,1.6,'stroke-dasharray="4 4"');
+  b+=ln(300,28,300,152,TEAL,26);
+  b+=ln(300,152,258,246,CORAL,22)+ln(300,152,392,244,BLUE,14);
+  b+=ci(300,152,5,"red");
+  b+=lab(314,130,"r",346,100,"Carina","about T5")+lab(300,50,"r",346,44,"Trachea");
+  b+=tx(236,222,"Right main stem","h","end")+tx(236,242,"wider, shorter, steeper","","end")+tx(236,262,"20-30° from vertical","m","end");
+  b+=tx(408,278,"Left main stem","h")+tx(408,298,"narrower, longer","")+tx(408,318,"45-55° from vertical","m");
+  b+=tx(300,356,"Tubes and aspirated material tend to go right.","","middle");
+  return S2(600,374,b);})()};
+
+/* ---------- 11. tree ---------- */
+P2.tree={cap:"Each level splits in two. Not to scale.",svg:(()=>{
+  let b=""; const W=[13,9,6,4,2.6], pitch=64, y0=16;
+  (function br(x,d,sp){
+    const y=y0+d*pitch, y2=y+pitch-8;
+    if(d===0){ b+=ln(x,y,x,y2,TEAL,W[0]); br(x,1,70); return; }
+    [-1,1].forEach(s=>{
+      const x2=x+s*sp; b+=ln(x,y,x2,y2,TEAL,W[d]);
+      if(d===4) b+=ci(x2,y2+10,7,"coral");
+      else br(x2,d+1,sp/2);
+    });
+  })(150,0,0);
+  const rows=[["Trachea","16-20 C-rings"],["Main stem bronchi","carina = generation 1"],["Lobar, segmental, subsegmental","still have cartilage"],["Bronchioles","gen 10-15, no cartilage"],["Terminal bronchioles","gen 16-19, end of conducting zone"],["Respiratory bronchioles, ducts, sacs","gen 20-28, gas exchange"]];
+  rows.forEach((r,i)=>{ const y=y0+i*pitch+(pitch/2)-6; b+=tx(318,y,r[0],"h")+tx(318,y+19,r[1],"m"); });
+  b+=ln(304,y0+4,304,y0+5*pitch-10,TEAL,3)+ln(304,y0+5*pitch-2,304,y0+6*pitch-12,CORAL,3);
+  b+=tx(20,y0+6*pitch+22,"Teal = conducting zone (air only).   Coral = respiratory zone (gas exchange).","m");
+  return S2(600,y0+6*pitch+36,b);})()};
+
+/* ---------- 12. acinus ---------- */
+P2.acinus={cap:"Schematic of one acinus.",svg:(()=>{
+  let b="";
+  const cl=(cx,cy)=>[[0,0],[-14,-12],[14,-12],[-14,12],[14,12]].map(d=>ci(cx+d[0],cy+d[1],11,"coral")).join("");
+  b+=rc(104,12,246,300,"o",14).replace('class="o"','class="o" style="stroke-dasharray:6 5"');
+  b+=ln(10,162,112,162,TEAL,15)+ln(112,162,190,106,PURPLE,11)+ln(112,162,190,218,PURPLE,11);
+  [[190,106,260,58],[190,106,260,124],[190,218,260,198],[190,218,260,266]].forEach(l=>{b+=ln(l[0],l[1],l[2],l[3],BLUE,8);});
+  b+=ci(150,134,6,"coral")+ci(150,190,6,"coral");
+  [58,124,198,266].forEach(y=>{b+=cl(290,y);});
+  const lg=[["teal","Terminal bronchiole","end of the conducting zone"],["purple","Respiratory bronchioles","a few alveoli in their walls"],["blue","Alveolar ducts","passages lined with alveoli"],["coral","Alveolar sacs","grape-like clusters of alveoli"]];
+  lg.forEach((r,i)=>{ const y=48+i*60; b+=rc(384,y-12,16,16,r[0],3)+tx(408,y,r[1],"h")+tx(408,y+19,r[2],"m"); });
+  b+=tx(384,276,"Dashed box = the acinus","h")+tx(384,295,"(start of the respiratory zone)","m");
+  return S2(600,326,b);})()};
+
+/* ---------- 13. alveolus ---------- */
+P2.alveolus={cap:"Two neighboring alveoli, cut open.",svg:(()=>{
+  let b="";
+  b+=ci(270,170,80,"o",'style="opacity:.55;stroke-width:3.5"')+ci(120,170,80,"o",'style="stroke-width:3.5"');
+  b+=`<circle cx="120" cy="170" r="72" fill="none" stroke="${TEAL}" stroke-width="2.4" stroke-dasharray="4 4"/>`;
+  b+=`<path d="M83.7,262.6 A94,94 0 0 1 27.4,153.7" fill="none" stroke="rgba(224,106,106,.5)" stroke-width="15" stroke-linecap="round"/>`;
+  [[60,255],[34,226],[27,190]].forEach(p=>{b+=el(p[0],p[1],8,5,"red");});
+  b+=ci(172,112,12,"coral")+ci(168,109,2.4,"teal")+ci(176,109,2.4,"teal")+ci(172,117,2.4,"teal");
+  b+=el(112,150,19,12,"purple")+ci(108,150,3.4,"red");
+  b+=ci(195,170,6,"teal");
+  b+=ln(96,214,70,246,TEAL,3,AR.T)+tx(100,236,"O₂","tt");
+  b+=ln(44,216,74,198,CORAL,3,AR.C)+tx(80,192,"CO₂","tc");
+  const lg=[["gray","Type I cell","thin flat wall, ~95% of the surface"],["coral","Type II cell","makes surfactant"],["teal","Surfactant film","dashed ring, keeps it open"],["purple","Alveolar macrophage","eats bacteria and debris"],["red","Capillary, red blood cells","gas goes to or from here"],["teal","Pore of Kohn","links neighboring alveoli"]];
+  lg.forEach((r,i)=>{ const y=36+i*50; b+=rc(372,y-12,16,16,r[0],3)+tx(396,y,r[1],"h")+tx(396,y+18,r[2],"m"); });
+  return S2(600,322,b);})()};
+
+/* ---------- 14. epithelium ---------- */
+P2.epithelium={cap:"Five lining types. Tough where there is wear, thin where gas must cross.",svg:(()=>{
+  let b=""; const rowH=76, top=8;
+  const base=(y)=>ln(16,y,236,y,GRAY,4);
+  const nuc=(x,y)=>el(x,y,6,3.6,"gray");
+  const info=(i,name,where)=>tx(262,top+i*rowH+28,name,"h")+tx(262,top+i*rowH+48,where,"m");
+  let y=top+0*rowH+62; b+=base(y); [18,92,166].forEach(x=>{b+=rc(x,y-16,60,16,"blue",3)+nuc(x+30,y-8);}); b+=info(0,"Simple squamous","alveoli: thin so gas can cross");
+  y=top+1*rowH+62; b+=base(y); [18,92,166].forEach(x=>{b+=rc(x,y-34,60,34,"teal",3)+ci(x+30,y-17,5,"gray");}); b+=info(1,"Simple cuboidal","terminal bronchioles");
+  y=top+2*rowH+62; b+=base(y); [18,92,166].forEach(x=>{b+=rc(x,y-52,60,52,"coral",3)+el(x+30,y-12,6,4,"gray");}); b+=info(2,"Simple columnar","taller than wide");
+  y=top+3*rowH+62; b+=base(y);
+  b+=rc(16,y-52,50,52,"blue",3)+el(41,y-38,6,4,"gray")+rc(72,y-34,50,34,"blue",3)+el(97,y-18,6,4,"gray")+rc(128,y-52,50,52,"blue",3)+el(153,y-22,6,4,"gray");
+  b+=pa(`M186,${y} L186,${y-40} Q186,${y-56} 196,${y-56} Q206,${y-56} 206,${y-40} L206,${y}Z`,"purple");
+  [26,38,50,136,148,160].forEach(x=>{b+=ln(x,y-52,x+4,y-66,TEAL,2.4);});
+  b+=info(3,"Pseudostratified ciliated columnar","trachea, bronchi, back of nose");
+  y=top+4*rowH+62; b+=base(y);
+  [0,1,2,3].forEach(r=>{ [0,1,2,3,4].forEach(c=>{ const xx=18+c*44+(r%2?-22:0); if(xx>=14&&xx+44<=240) b+=rc(xx,y-14-r*11+0,42,10,"purple",3)+nuc(xx+21,y-9-r*11); }); });
+  b+=info(4,"Stratified squamous","front of nose, laryngopharynx");
+  b+=tx(16,top+5*rowH+22,"Thick gray line = basement membrane.   Gray dots = cell nuclei.","m");
+  return S2(600,top+5*rowH+34,b);})()};
+
+/* ---------- 15. mucociliary escalator ---------- */
+P2.mucociliary={cap:"Cross-section of the airway lining.",svg:(()=>{
+  let b="";
+  b+=rc(12,104,392,40,"coral").replace('class="coral"','class="coral" style="fill-opacity:.16;stroke:none"');
+  b+=rc(12,144,392,50,"teal").replace('class="teal"','class="teal" style="fill-opacity:.14;stroke:none"');
+  [[44,118],[110,128],[170,114],[236,126],[300,116],[356,130],[82,132],[270,134]].forEach(p=>{b+=ci(p[0],p[1],3.8,"gray");});
+  for(let i=0;i<8;i++){ const x=16+i*48;
+    if(i===4){ b+=pa(`M${x+6},262 L${x+6},232 Q${x-4},222 ${x+4},212 L${x+36},212 Q${x+44},222 ${x+34},232 L${x+34},262Z`,"purple"); [[x+14,204],[x+24,196],[x+30,206]].forEach(p=>{b+=ci(p[0],p[1],3.6,"purple");}); }
+    else { b+=rc(x,212,40,50,"blue",3); [8,20,32].forEach(o=>{ b+=ln(x+o,212,x+o+6,170,TEAL,2.6); }); }
+  }
+  b+=ln(40,72,380,72,CORAL,3.5,AR.C)+tx(210,60,"Mucus rides up and out, toward the throat","tc","middle");
+  b+=lab(404,124,"r",432,124,"Gel layer","sticky mucus, traps debris")+lab(404,170,"r",432,178,"Sol layer","watery; the cilia beat here");
+  b+=tx(80,290,"Ciliated cells","","middle")+tx(262,290,"Goblet cell makes mucus","","middle");
+  return S2(600,304,b);})()};
+
+/* ---------- 16. endotracheal tube ---------- */
+P2.ett={cap:"Side view of a tube in the trachea.",svg:(()=>{
+  let b="";
+  b+=ln(180,28,180,296,GRAY,3)+ln(300,28,300,296,GRAY,3);
+  b+=ln(240,296,196,368,"#6d6d6d",18)+ln(240,296,286,364,"#6d6d6d",18);
+  b+=`<polygon points="180,86 214,98 180,112" fill="rgba(232,149,107,.5)" stroke="${CORAL}" stroke-width="1.6"/><polygon points="300,86 266,98 300,112" fill="rgba(232,149,107,.5)" stroke="${CORAL}" stroke-width="1.6"/>`;
+  b+=rc(222,28,36,222,"teal",4)+rc(216,16,48,16,"gray",3)+el(240,204,52,13,"blue")+el(252,230,4.5,8,"hole");
+  b+=ci(240,296,5,"red");
+  b+=stroke("M262,34 H420",PURPLE,2)+el(436,34,14,9,"purple");
+  b+=lab(268,22,"r",340,12,"15 mm connector")+tx(436,66,"Pilot balloon","","middle");
+  b+=lab(300,98,"r",340,104,"Vocal cords")+lab(292,204,"r",340,170,"Cuff seals the airway")+lab(256,230,"r",340,236,"Murphy eye","backup hole")+lab(246,296,"r",340,302,"Carina");
+  b+=stroke("M148,252 V296 M140,252 H156 M140,296 H156",TEAL,2)+tx(138,280,"4-6 cm","tt","end");
+  return S2(600,388,b);})()};
+
+/* ---------- 17. head, slice down the middle ---------- */
+P2.headsag=(()=>{
+  const T=(x,y,s,c,a)=>`<text class="${c||""}" x="${x}" y="${y}" text-anchor="${a||"start"}">${s}</text>`;
+  const LN=(x1,y1,x2,y2,c,x)=>{const s=x&&x.includes('stroke="');return `<line class="${s?"":(c||"lead")}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${s&&!x.includes('stroke-width')?'stroke-width="1.8" stroke-linecap="round" ':''}${x||""}/>`;};
+  const RC=rc,CI=ci,EL=el;
+  const PA=(d,c,x)=>{const s=x&&x.includes('stroke="');return `<path class="${s?"":c}" d="${d}" ${s?'fill="none" stroke-linecap="round" ':''}${x||""}/>`;};
+  let g="";
+  const SK="fill:rgba(140,140,140,.10);stroke:#6d6d6d;stroke-width:1.8";
+  g+=`<path style="${SK}" d="M186,540 L188,440 C186,420 190,404 176,392 C160,396 142,392 128,378 C116,372 112,362 114,350 C108,344 106,334 110,326 C104,320 104,310 106,302 C102,296 100,288 104,284 C92,284 84,276 84,270 C90,258 104,244 112,224 C116,210 112,196 112,178 C112,120 160,40 244,34 C334,32 394,96 392,186 C392,240 384,262 380,300 C378,330 376,350 376,380 L386,540Z"/>`;
+  g+=`<path style="fill:rgba(169,155,240,.12);stroke:#6d6d6d;stroke-width:1.2" d="M140,170 C140,100 190,60 256,58 C330,58 372,100 370,180 C370,228 340,250 304,254 L250,246 L150,236 C142,214 140,192 140,170Z"/>`;
+  g+=T(256,150,"Brain","m","middle");
+  for(let i=0;i<7;i++){const y=262+i*38; g+=RC(316,y,28,32,"gray",6)+LN(344,y+16,366,y+22,"o",'style="stroke-width:5"');}
+  g+=EL(126,200,11,20,"teal",'style="stroke-dasharray:4 3;fill-opacity:.2"')+EL(232,240,17,11,"teal",'style="stroke-dasharray:4 3;fill-opacity:.2"');
+  g+=`<path class="teal" style="fill-opacity:.12;stroke:#5fc4b0" d="M100,284 C112,268 130,256 150,252 L236,256 L248,262 L250,306 L112,306 C104,300 98,292 100,284Z"/>`;
+  g+=PA("M168,262 Q200,252 234,262 Q200,271 168,262Z","coral")+PA("M156,275 Q198,262 238,277 Q198,286 156,275Z","coral")+PA("M138,293 Q190,278 242,295 Q190,303 138,293Z","coral");
+  g+=LN(106,290,114,282,"o")+LN(112,294,120,284,"o");
+  g+=RC(248,262,60,68,"teal")+RC(262,330,46,66,"blue")+RC(266,396,42,76,"coral");
+  g+=EL(301,284,6,14,"purple")+CI(282,300,3,"hole");
+  g+=RC(108,304,128,8,"gray",3)+PA("M232,306 C248,306 260,316 264,334 L252,336 C246,324 240,316 232,313Z","purple")+EL(256,346,5,10,"purple");
+  g+=RC(110,310,7,18,"o",2).replace('class="o"','style="fill:#e6e6e6;stroke:#9a9a9a"')+RC(113,338,7,16,"o",2).replace('class="o"','style="fill:#e6e6e6;stroke:#9a9a9a"');
+  g+=PA("M124,354 C130,334 170,328 214,334 C244,340 264,364 260,398 L248,406 C220,402 190,394 168,388 C142,384 126,372 124,354Z","coral");
+  g+=EL(232,416,5,10,"purple");
+  g+=RC(264,424,24,116,"teal").replace('class="teal"','class="teal" style="fill-opacity:.4"');
+  g+=PA("M252,440 C248,420 252,402 264,394 C270,404 270,424 268,444Z","purple");
+  g+=PA("M218,420 L246,420 L262,450 L262,472 L246,472 L224,442Z","teal");
+  g+=PA("M264,444 L276,448 L264,452Z","purple")+PA("M288,444 L278,448 L288,452Z","purple");
+  g+=RC(252,476,10,16,"coral",3)+RC(288,462,12,30,"coral",3);
+  [502,516,530].forEach(y=>{g+=RC(250,y,12,8,"teal",3);});
+  g+=LN(289,494,289,540,"o",'style="stroke:#e8956b;stroke-width:3"');
+  g+=RC(296,472,16,68,"gray",7);
+  g+=PA("M88,290 C150,292 214,290 256,302 C274,318 276,380 276,430 L276,536","lead",'stroke="#5fc4b0" stroke-width="2.6" marker-end="url(#aT)"');
+  g+=PA("M118,330 C168,326 226,330 270,362 C290,386 298,430 304,470 L304,536","lead",'stroke="#e8956b" stroke-width="2.6" marker-end="url(#aC)"');
+  const k=1.1, ox=38, oy=-136; let b=`<g transform="translate(${ox},${oy}) scale(${k})">${g}</g>`;
+  const L=(x,y,yy,m,s)=>({px:Math.round(ox+k*x),py:Math.round(oy+k*y),y:Math.round(oy+k*yy),m,s});
+  b+=labs([L(126,200,196,"Frontal sinus"),L(160,283,250,"Conchae"),L(108,290,286,"Nasal vestibule"),L(150,308,324,"Hard palate"),L(170,350,364,"Tongue"),L(258,418,410,"Epiglottis"),L(262,470,458,"Larynx"),L(256,516,504,"Trachea")],"l",128,34);
+  b+=labs([L(232,240,226,"Sphenoid sinus"),L(284,292,284,"Nasopharynx","adenoids"),L(256,346,334,"Soft palate","+ uvula"),L(285,362,386,"Oropharynx"),L(286,430,432,"Laryngopharynx"),L(304,500,486,"Esophagus","(food)")],"r",476,34);
+  return {cap:"Slice down the middle of the head and neck. Face points left. Teal arrow = air path, coral arrow = food path.",svg:S2(600,470,b)};
+})();
+
+/* ---------- 17b. neck zoom: larynx and trachea from the side ---------- */
+P2.neck={cap:"Zoom on the neck, cut down the middle. Face points left. Air column in teal.",svg:(()=>{
+  let b="";
+  b+=rc(250,20,64,430,"teal",6,'style="fill-opacity:.12"');
+  b+=rc(318,200,44,250,"gray",14);
+  b+=pa("M232,56 C226,78 230,108 252,132 L262,132 C264,100 262,74 252,52Z","purple");
+  b+=pa("M196,128 L246,124 L252,252 L224,246Z","teal");
+  b+=pa("M250,192 L284,196 L250,206Z","purple")+pa("M314,192 L282,196 L314,206Z","purple");
+  b+=rc(232,262,22,44,"coral",8)+rc(308,236,12,70,"coral",4);
+  [324,350,376,402].forEach(y=>{b+=rc(236,y,18,20,"teal",5);});
+  b+=stroke("M312,314 V450",CORAL,4);
+  b+=ln(280,28,280,160,TEAL,3,AR.T);
+  b+=labs([{px:240,py:92,y:92,m:"Epiglottis"},{px:214,py:178,y:178,m:"Thyroid cartilage",s:"front wall of the larynx"},{px:243,py:284,y:284,m:"Cricoid cartilage",s:"front arch, only full ring"},{px:245,py:362,y:362,m:"Tracheal rings",s:"C-shaped"}],"l",176,36);
+  b+=labs([{px:290,py:60,y:56,m:"Laryngopharynx"},{px:312,py:198,y:176,m:"Vocal cords",s:"gap between them = glottis"},{px:314,py:272,y:266,m:"Cricoid plate",s:"the back of the ring"},{px:340,py:330,y:336,m:"Esophagus",s:"food goes here"},{px:313,py:400,y:410,m:"Trachealis muscle",s:"closes the back of the C"}],"r",392,36);
+  return S2(600,466,b);})()};
+
+/* ---------- 18. torso ---------- */
+P2.torso=(()=>{
+  const T=(x,y,s,c,a)=>`<text class="${c||""}" x="${x}" y="${y}" text-anchor="${a||"start"}">${s}</text>`;
+  const RC=rc,CI=ci,EL=el,PA=(d,c,x)=>`<path class="${c}" d="${d}" ${x||""}/>`;
+  let g="";
+  const SK="fill:rgba(140,140,140,.10);stroke:#6d6d6d;stroke-width:1.6";
+  g+=`<ellipse cx="190" cy="46" rx="30" ry="38" style="${SK}"/>`;
+  g+=`<path style="${SK}" d="M172,112 C140,118 100,126 90,148 L88,200 L100,196 L104,385 L276,385 L280,196 L292,200 L290,148 C280,126 240,118 208,112 L208,80 L172,80Z"/>`;
+  g+=CI(180,40,2,"gray")+CI(200,40,2,"gray")+PA("M190,44 L187,54 L192,54","o")+PA("M181,64 Q190,69 199,64","o");
+  for(let i=0;i<6;i++){const y=142+i*26; g+=`<path d="M185,${y} C150,${y-6} 116,${y+4} 106,${y+34}" fill="none" stroke="#585858" stroke-width="3.2"/><path d="M195,${y} C230,${y-6} 264,${y+4} 274,${y+34}" fill="none" stroke="#585858" stroke-width="3.2"/>`;}
+  g+=`<rect x="185" y="132" width="10" height="100" rx="4" fill="rgba(140,140,140,.35)" stroke="#8d8d8d"/>`;
+  const RL="M184,138 C170,124 140,126 124,150 C108,184 106,240 114,284 C128,304 170,306 184,292Z";
+  const LL="M196,142 C212,126 242,128 258,152 C272,188 272,244 264,288 C250,306 214,304 196,294 L196,240 C206,222 206,196 196,182Z";
+  g+=`<clipPath id="t2R"><path d="${RL}"/></clipPath><clipPath id="t2L"><path d="${LL}"/></clipPath>`;
+  g+=`<g clip-path="url(#t2R)">${RC(100,120,100,70,"teal")}${RC(100,190,100,42,"blue")}${RC(100,232,100,90,"purple")}</g>`;
+  g+=`<g clip-path="url(#t2L)"><polygon class="teal" points="190,120 290,120 290,214 190,178"/><polygon class="purple" points="190,178 290,214 290,320 190,320"/></g>`;
+  g+=PA(RL,"o")+PA(LL,"o");
+  g+=`<g transform="rotate(-25 196 240)"><ellipse cx="196" cy="240" rx="26" ry="38" class="red"/></g>`;
+  g+=`<line x1="190" y1="62" x2="190" y2="176" stroke="${TEAL}" stroke-width="8" stroke-linecap="round"/>`;
+  g+=`<line x1="190" y1="176" x2="150" y2="214" stroke="${TEAL}" stroke-width="7" stroke-linecap="round"/><line x1="190" y1="176" x2="236" y2="206" stroke="${TEAL}" stroke-width="6" stroke-linecap="round"/>`;
+  [[150,214,126,196],[150,214,130,240],[150,214,150,266],[236,206,256,188],[236,206,250,238]].forEach(l=>{g+=`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${TEAL}" stroke-width="3" stroke-linecap="round"/>`;});
+  g+=PA("M104,298 C130,276 172,278 190,294 C208,276 252,278 278,300","",`fill="none" stroke="${CORAL}" stroke-width="4" stroke-linecap="round"`);
+  g+=T(190,345,"Abdomen","m","middle");
+  const ox=104, oy=26, k=1.12; let b=`<g transform="translate(${ox},${oy}) scale(${k})">${g}</g>`;
+  const L=(x,y,m,s)=>({px:Math.round(ox+k*x),py:Math.round(oy+k*y),m,s});
+  b+=labs([L(190,50,"Nose and mouth"),L(190,80,"Pharynx (throat)"),L(190,100,"Larynx (voice box)"),L(190,140,"Trachea"),L(190,176,"Carina"),L(236,206,"Left main stem","bronchus"),L(214,240,"Heart"),L(262,262,"Left lung: 2 lobes"),L(270,298,"Diaphragm")],"r",446,28);
+  b+=labs([L(190,140,"Sternum","breastbone"),L(138,178,"Right lung: 3 lobes"),L(150,214,"Right main stem","bronchus"),L(108,262,"Ribs")],"l",196,30);
+  b+=tx(300,16,"Front view of the body. Patient's right is on your left.","m","middle");
+  return {cap:"Where the airway and lungs sit inside the body.",svg:S2(600,478,b)};
+})();
+
+/* ---------- 19. axial chest slice ---------- */
+P2.axial=(()=>{
+  let b="";
+  const ox=92, oy=34, k=1.0;
+  let g="";
+  const SK="fill:rgba(140,140,140,.10);stroke:#6d6d6d;stroke-width:1.8";
+  g+=`<ellipse cx="210" cy="190" rx="160" ry="130" style="${SK}"/>`;
+  g+=`<ellipse cx="210" cy="190" rx="144" ry="114" fill="none" stroke="#585858" stroke-width="3.2" stroke-dasharray="14 8"/>`;
+  g+=el(124,180,56,84,"blue")+el(296,186,54,78,"blue");
+  g+=rc(190,74,40,9,"gray",4)+ci(180,134,11,"blue")+ci(214,128,18,"red")+ci(248,132,14,"purple");
+  g+=el(210,178,26,17,"teal")+el(199,178,9,11,"hole")+el(221,178,9,11,"hole")+ln(210,166,210,190,GRAY,1.6);
+  g+=el(210,210,13,7,"gray")+ci(240,236,13,"red")+el(210,254,26,19,"gray")+ci(210,286,9,"hole")+ln(210,295,210,316,GRAY,7);
+  b+=`<g transform="translate(${ox},${oy}) scale(${k})">${g}</g>`;
+  const L=(x,y,m,s)=>({px:Math.round(ox+k*x),py:Math.round(oy+k*y),m,s});
+  b+=labs([L(210,78,"Sternum","breastbone"),L(214,128,"Great vessels","aorta, vena cava"),L(221,178,"Trachea","at the carina"),L(210,210,"Esophagus","behind the trachea"),L(318,150,"Left lung"),L(240,236,"Descending aorta"),L(210,254,"Vertebra","spine"),L(210,286,"Spinal canal")],"r",480,30);
+  b+=labs([L(124,180,"Right lung"),L(68,150,"Ribs","chest wall")],"l",132,30);
+  b+=tx(ox+210*k,oy-10,"FRONT","m","middle")+tx(ox+210*k,oy+k*330+18,"BACK","m","middle");
+  b+=tx(300,oy+k*330+64,"Seen from the feet, like a CT scan: the patient's right is on your left.","m","middle");
+  return {cap:"A horizontal slice across the chest at the carina.",svg:S2(600,oy+k*330+84,b)};
+})();
+return P2;
+})();
+
+const PICLINKS = {
+ lungs:["Lobe"],
+ torso:["Lung","Thorax"],
+ airpath:["Airway","Upper airway","Lower airway"],
+ bvr:["Breathing","Respiration","Ventilation"],
+ diaphragm:["Diaphragm","Phrenic nerve"],
+ nose:["Nasal cavity","Nares","Nasal vestibule","Nasal conchae (turbinates)","Vibrissae","Sinus","Paranasal sinuses","What are the jobs of the nose?","How does the nose filter air?","How does the nose warm and humidify air?","What are the paranasal sinuses and what do they do?"],
+ pharynx:["Pharynx","Nasopharynx","Oropharynx","Laryngopharynx","Uvula","Palate (soft / hard)","Adenoids","Esophagus","Eustachian tube","Oral cavity","Vallecula epiglottica","What are the three parts of the pharynx, top to bottom?"],
+ larynx:["Larynx","Thyroid cartilage","Cricoid cartilage","Arytenoid cartilages","Corniculate cartilages","Cuneiform cartilages","Epiglottis","What are the larynx cartilages?","Where is the larynx and what does it do?"],
+ vocalcords:["Glottis","Vocal cords (vocal folds)","Vocal cord muscles: what opens and closes the glottis?"],
+ trachearing:["Trachea","Trachealis muscle","What is the trachea like?"],
+ carina:["Carina","Bronchus (plural: bronchi)","Main stem bronchi","Right vs. left main stem bronchus"],
+ tree:["Lobar / segmental / subsegmental bronchi","Tracheobronchial tree","Bronchiole","Terminal bronchiole","Conducting zone","Respiratory zone","Airway generations (numbers to know)","Where does cartilage stop in the airway?","What changes at the terminal bronchioles?"],
+ acinus:["Alveolar duct","Alveolar sac","Acinus","Where does the respiratory zone start?"],
+ alveolus:["Alveolus (plural: alveoli)","Type I alveolar cells","Type II alveolar cells","Alveolar macrophage","Surfactant","Pores of Kohn","Gas exchange","Alveoli at a glance","What does surfactant do and what is in it?"],
+ epithelium:["Epithelium","Squamous","Cuboidal","Columnar","Simple vs. stratified","Pseudostratified columnar epithelium","Simple squamous epithelium","Stratified squamous epithelium","Epithelium by location (the big map)","What lines the trachea?","Ciliated epithelium"],
+ mucociliary:["Cilia","Mucus","Goblet cells","Sol / gel layers","Mucociliary escalator","How the mucociliary escalator works"],
+ ett:["Endotracheal tube (ETT)","Murphy eye","Cuff and pilot balloon","Where should the ETT tip sit?","What happens if the ETT goes too deep?","ETT parts","How does the cuff get inflated?"]
+};
+["nose","pharynx"].forEach(k=>{PICLINKS.headsag=(PICLINKS.headsag||[]).concat(PICLINKS[k]);delete PICLINKS[k];});
+const PHOTOS = {
+ lungs:[["fig2-1.png","Fig 2-1 Lower airway"],["fig1-1.png","Fig 1-1 Airways overview"]],
+ airpath:[["fig1-1.png","Fig 1-1 Airways overview"],["fig2-1.png","Fig 2-1 Lower airway"]],
+ torso:[["fig1-1.png","Fig 1-1 Airways overview"]],
+ diaphragm:[["fig1-1.png","Fig 1-1 Airways overview"]],
+ headsag:[["fig1-2.png","Fig 1-2 Nose, mouth, pharynx"],["fig1-3.png","Fig 1-3 Sinuses"],["fig1-6.png","Fig 1-6 Mouth"]],
+ larynx:[["fig1-8.png","Fig 1-8 Larynx"]],
+ vocalcords:[["fig1-9.png","Fig 1-9 Vocal cords"]],
+ epithelium:[["fig1-5.png","Fig 1-5 Respiratory epithelium"]],
+ mucociliary:[["fig2-3.png","Fig 2-3 Mucus, cilia, goblet cells"]],
+ trachearing:[["fig2-4.png","Fig 2-4 Trachea and bronchial tree"]],
+ carina:[["fig2-4.png","Fig 2-4 Trachea and bronchial tree"]],
+ tree:[["fig2-4.png","Fig 2-4 Trachea and bronchial tree"],["fig2-2.png","Fig 2-2 Generations"]],
+ acinus:[["fig2-7.png","Fig 2-7 Terminal bronchioles and acinus"],["fig2-8.png","Fig 2-8 Alveolus"]],
+ alveolus:[["fig2-8.png","Fig 2-8 Alveolus"],["fig2-7.png","Fig 2-7 Terminal bronchioles and acinus"]],
+ ett:[["fig1-13.png","Fig 1-13 ETT"],["fig2-6.png","Fig 2-6 ETT markings"],["fig2-5.png","Fig 2-5 X-ray tube position"],["fig1-14.png","Fig 1-14 Laryngoscopes"]]
+};
+const PICMAP = {};
+Object.keys(PICLINKS).forEach(k => PICLINKS[k].forEach(t => { PICMAP[t] = k; }));
+
+// ---------- app ----------
+const KEY = "cardio-m1-flash-v1";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const saveKnown = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const idOf = c => c[0] + "|" + c[1];
+let order = CARDS.map((_, i) => i);
+let deck = [], pos = 0, flipped = false, reverse = false, onlyLearning = false;
+
+const cats = ["All categories", ...new Set(CARDS.map(c => c[0]))];
+cats.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; $("cat").appendChild(o); });
+
+function buildDeck(keepPos) {
+  const cat = $("cat").value;
+  deck = order.filter(i => (cat === "All categories" || CARDS[i][0] === cat) && (!onlyLearning || !known.has(idOf(CARDS[i]))));
+  if (!keepPos) pos = 0;
+  if (pos >= deck.length) pos = Math.max(0, deck.length - 1);
+  render();
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const card = $("card");
+  card.classList.remove("flipped"); flipped = false;
+  card.replaceChildren(); card.style.height = "";
+  const total = CARDS.length;
+  $("pbar").style.width = (known.size / total * 100) + "%";
+  $("known").textContent = "Got it: " + known.size + " / " + total;
+
+  if (!deck.length) {
+    $("pos").textContent = "No cards in this view";
+    const e = el("div", "empty", onlyLearning ? "Nothing left to learn in this category. Nice work." : "No cards here.");
+    card.appendChild(e);
+    return;
+  }
+  const c = CARDS[deck[pos]];
+  $("pos").textContent = "Card " + (pos + 1) + " of " + deck.length;
+
+  // front
+  const front = el("div", "face front");
+  front.appendChild(el("div", "chip", c[0]));
+  if (!reverse) {
+    front.appendChild(el("div", "term" + (c[1].length > 26 ? " med" : ""), c[1]));
+    if (c[2]) front.appendChild(el("div", "pron", c[2]));
+  } else {
+    front.appendChild(el("div", "term small", c[3]));
+  }
+  front.appendChild(el("div", "hint", "click to flip"));
+
+  // back
+  const back = el("div", "face back");
+  back.appendChild(el("div", "chip", c[0]));
+  const bt = el("div", "b-term", c[1]);
+  if (c[2]) bt.appendChild(el("span", "", c[2]));
+  back.appendChild(bt);
+  back.appendChild(el("div", "def", c[3]));
+  const pk = PICMAP[c[1]];
+  if (pk) {
+    const box = el("div", "pic v2");
+    const items = (PHOTOS[pk] || []).map(p => ({ img: "figures/" + p[0], label: p[1] }));
+    const bar = el("div", "tbbar"); const view = el("div", "tbview"); const btns = [];
+    const show = (i) => {
+      btns.forEach((x, j) => x.classList.toggle("on", j === i));
+      view.innerHTML = "";
+      if (i < items.length) {
+        const im = el("img", "tbimg"); im.src = items[i].img; im.alt = items[i].label; view.appendChild(im);
+        view.appendChild(el("div", "cap", "Textbook " + items[i].label + " (Clark). Private copy, do not share."));
+      } else {
+        view.innerHTML = PICS[pk].svg;
+        view.appendChild(el("div", "cap", PICS[pk].cap + " Simplified schematic, not to scale."));
+      }
+    };
+    if (items.length) {
+      items.forEach((it, i) => { const x = el("button", "", it.label); x.onclick = e => { e.stopPropagation(); show(i); }; btns.push(x); bar.appendChild(x); });
+      const m = el("button", "", "My schematic"); m.onclick = e => { e.stopPropagation(); show(items.length); }; btns.push(m); bar.appendChild(m);
+      const en = el("button", "", "Enlarge"); en.onclick = e => { e.stopPropagation(); const cur = btns.findIndex(x => x.classList.contains("on")); const o = el("div", "zoomov"); if (cur < items.length) { const im = el("img"); im.src = items[cur].img; o.appendChild(im); } else { o.innerHTML = PICS[pk].svg; o.firstChild.style.cssText = "width:min(1000px,100%);max-width:none;display:block;margin:0 auto"; } const x = el("button", "zx", "Close"); o.appendChild(x); const close = () => { o.remove(); document.removeEventListener("keydown", esc); }; const esc = ev => { if (ev.key === "Escape") close(); }; o.onclick = ev => { ev.stopPropagation(); close(); }; document.addEventListener("keydown", esc); document.body.appendChild(o); };
+      bar.appendChild(en);
+      box.appendChild(bar);
+    }
+    box.appendChild(view); show(0);
+    back.appendChild(box);
+    card.style.height = "min(760px, 94vh)";
+  }
+  const why = el("div", "why");
+  why.appendChild(el("div", "lab", c[5] || "Why it's called that"));
+  why.appendChild(el("div", "txt", c[4]));
+  back.appendChild(why);
+
+  card.appendChild(front); card.appendChild(back);
+}
+
+function flip() { if (!deck.length) return; flipped = !flipped; $("card").classList.toggle("flipped", flipped); }
+function go(d) { if (!deck.length) return; pos = (pos + d + deck.length) % deck.length; render(); }
+function mark(isKnown) {
+  if (!deck.length) return;
+  const id = idOf(CARDS[deck[pos]]);
+  if (isKnown) known.add(id); else known.delete(id);
+  saveKnown();
+  if (onlyLearning && isKnown) buildDeck(true); else go(1);
+}
+function shuffle() {
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  buildDeck(false);
+}
+
+$("card").addEventListener("click", flip);
+$("prev").onclick = e => { go(-1); e.target.blur(); };
+$("next").onclick = e => { go(1); e.target.blur(); };
+$("btnGot").onclick = e => { mark(true); e.target.blur(); };
+$("btnLearn").onclick = e => { mark(false); e.target.blur(); };
+$("shuf").onclick = e => { shuffle(); e.target.blur(); };
+$("cat").onchange = () => { buildDeck(false); $("cat").blur(); };
+$("mode").onclick = e => {
+  onlyLearning = !onlyLearning;
+  e.target.textContent = onlyLearning ? "Showing: still learning" : "Showing: all cards";
+  e.target.classList.toggle("on", onlyLearning);
+  buildDeck(false); e.target.blur();
+};
+$("dir").onclick = e => {
+  reverse = !reverse;
+  e.target.textContent = reverse ? "Front: definition" : "Front: term";
+  e.target.classList.toggle("on", reverse);
+  render(); e.target.blur();
+};
+$("reset").onclick = e => {
+  if (confirm("Clear all your 'Got it' progress?")) { known.clear(); saveKnown(); buildDeck(true); }
+  e.target.blur();
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "1") mark(false);
+  else if (e.key === "2") mark(true);
+});
+
+buildDeck(false);
+</script>
+</body>
+</html>
